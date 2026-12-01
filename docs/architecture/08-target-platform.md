@@ -184,6 +184,8 @@ The Zustand store remains the shared state boundary:
 - React subscribes to the store normally.
 - The bridge is the only place that knows both Kaplay and Zustand.
 - Frame-level state (positions, cooldowns, particles) lives inside the engine, not in the store.
+- The store carries the generated `DungeonSeed` for the active run; it is transient and rebuilt on
+  connect or sandbox launch.
 
 ---
 

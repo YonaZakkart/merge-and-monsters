@@ -47,6 +47,14 @@ const COMMIT_LIST = [
 
 const COMMIT_DETAIL = { stats: { additions: 120, deletions: 30 } };
 
+const TREE = {
+  tree: [
+    { path: 'src', type: 'tree' },
+    { path: 'src/main.ts', type: 'blob' },
+    { path: 'README.md', type: 'blob' },
+  ],
+};
+
 const PULLS = [
   {
     id: 1,
@@ -109,6 +117,8 @@ function mockGithub() {
         return apiResponse({ name: 'README.md' }, 'etag-readme');
       case 'GET /repos/{owner}/{repo}/actions/workflows':
         return apiResponse({ total_count: 2 }, 'etag-workflows');
+      case 'GET /repos/{owner}/{repo}/git/trees/{tree_sha}':
+        return apiResponse(TREE, 'etag-tree');
       default:
         throw new Error(`Unexpected route: ${route}`);
     }
@@ -141,6 +151,11 @@ describe('fetchRepoData', () => {
     expect(data.closedIssueCount).toBe(7);
     expect(data.hasReadme).toBe(true);
     expect(data.hasCiWorkflows).toBe(true);
+    expect(data.tree).toEqual([
+      { path: 'src', type: 'tree' },
+      { path: 'src/main.ts', type: 'blob' },
+      { path: 'README.md', type: 'blob' },
+    ]);
   });
 
   it('stores the ETag in localStorage keyed by URL', async () => {

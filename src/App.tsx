@@ -5,11 +5,17 @@ import { HeroHud } from './components/HeroHud';
 import { RepoConnectModal } from './components/RepoConnectModal';
 import { SandboxControls } from './components/SandboxControls';
 import { GameLoop } from './engine/GameLoop';
+import { startKaplayDungeon, stopKaplayDungeon } from './game-engine/KaplayDungeon';
 import { useGameStore } from './store/useGameStore';
+
+const USE_KAPLAY_ENGINE =
+  typeof window !== 'undefined' &&
+  new URLSearchParams(window.location.search).get('engine') === 'kaplay';
 
 function App() {
   const { t } = useTranslation();
   const connected = useGameStore((state) => state.connected);
+  const dungeonSeed = useGameStore((state) => state.dungeonSeed);
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -26,6 +32,17 @@ function App() {
       GameLoop.render();
     };
 
+    if (USE_KAPLAY_ENGINE) {
+      if (!dungeonSeed) return;
+      const rect = container.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(rect.width));
+      canvas.height = Math.max(1, Math.round(rect.height));
+      if (startKaplayDungeon(canvas, dungeonSeed)) {
+        return () => stopKaplayDungeon();
+      }
+      return;
+    }
+
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(container);
@@ -36,7 +53,7 @@ function App() {
       observer.disconnect();
       GameLoop.stop();
     };
-  }, []);
+  }, [dungeonSeed]);
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
