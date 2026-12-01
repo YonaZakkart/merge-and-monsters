@@ -212,7 +212,7 @@ the version starts and are linked to the version epic.
 
 | No. | File | Branch | Status |
 |-----|------|--------|--------|
-| 14 | `history/v0.2.0/14-docs-roadmap-v1.md` | `docs/0.2.0-roadmap-v1.0` | PR Open |
+| 14 | `history/v0.2.0/14-docs-roadmap-v1.md` | `docs/0.2.0-roadmap-v1.0` | Merged |
 
 ---
 

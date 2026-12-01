@@ -1,7 +1,7 @@
 # 14 — docs/0.2.0-roadmap-v1.0
 
 **Branch**: `docs/0.2.0-roadmap-v1.0`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/20
 **Owner**: Y
 **Version**: 0.2.0
