@@ -65,6 +65,9 @@ interface BossSeed {
 }
 ```
 
+The seed builder lives in `src/github-adapter/dungeon.ts`; the tile layout generator lives in
+`src/game-engine/generation/rooms.ts`.
+
 The full entity contracts live in `docs/architecture/10-combat-and-entities.md`.
 
 ---
@@ -96,6 +99,7 @@ in generation.
 | `api/`, `server/`, `backend/` | `api` | Vault | Armored mobs, energy loot |
 | `public/`, `assets/`, `static/` | `assets` | Gallery | Pickups and secret rooms |
 | Anything else | `unknown` | Neutral cave | Baseline mobs |
+| Boss chamber | `boss` | Corrupted core | Issue boss, no trash mobs |
 
 Rules:
 

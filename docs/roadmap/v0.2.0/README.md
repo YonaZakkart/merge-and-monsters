@@ -2,7 +2,7 @@
 
 **Version**: 0.2.0
 **Theme**: Interactive Core and Procedural Dungeon Rooms
-**Status**: Planned
+**Status**: In Progress
 **Epic issue**: [#14](https://github.com/YonaZakkart/merge-and-monsters/issues/14)
 **Depends on**: 0.1.0
 **Integration branch**: `dev`
@@ -87,6 +87,28 @@ Task numbers are global and continue after T13.
 | T22 | Performance and regression suite | `engine` | T14–T21 | 60 FPS with 30 mobs; tests for generation, combat, and boss phases |
 
 ---
+
+### 5.1 Progress
+
+| Task | Status | Notes |
+|------|--------|-------|
+| T14 | In Progress | Kaplay scene mounts in the existing canvas with `?engine=kaplay`; it reads the store without per-frame React renders. Making it the default and retiring the legacy loop is still pending. |
+| T15 | Completed | Deterministic `DungeonSeed`, repository tree fetch and ETag cache, sandbox tree, room graph, and room layout generator with tests. |
+| T16 | In Progress | 8-direction movement, wall collisions, clamped camera, and room switching work in the preview. Door transitions from the room graph are pending. |
+| T17 | In Progress | Attack arc, dash, floating damage text, and screen shake work in the preview. Hit-stop and i-frames are pending. |
+| T18 | In Progress | Commit mobs spawn per room, scale with diff size, chase the player, and can be defeated. XP, gold, and Code Shard rewards are pending. |
+| T19 | In Progress | The boss room renders the issue boss and its HP bar and can be damaged. Telegraphed patterns and phases are pending. |
+| T20 | Pending | HUD health, Code Shards, and minimap are not wired to the engine yet. |
+| T21 | Pending | Sandbox and adapter integration still uses the legacy store combat loop. |
+| T22 | Pending | Performance and regression suite for the new loop. |
+
+The preview is opt-in while the migration is in progress:
+
+```text
+http://localhost:5173/?engine=kaplay
+```
+
+Without the flag, the v0.1 arena remains the default experience.
 
 ## 6. Data Contracts
 
