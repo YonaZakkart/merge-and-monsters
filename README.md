@@ -1,19 +1,23 @@
 # Merge & Monsters
 
+**Version 0.1.0**
+
 A browser-based retro pixel-art dungeon crawler RPG powered by live GitHub repository telemetry.
 
 Your commits award hero XP. Open issues spawn monsters scaled by severity and age. Closing an issue defeats the active monster and awards gold. Everything runs in the browser with no server.
 
 Built for the Kiroween **Frankenstein** category.
 
+![Merge & Monsters sandbox gameplay](docs/screenshots/02-sandbox.png)
+
 ---
 
 ## Setup
 
-Requires [Node.js](https://nodejs.org) 18+ and [pnpm](https://pnpm.io).
+Requires [Node.js](https://nodejs.org) 18+ and [pnpm](https://pnpm.io) 10.
 
 ```bash
-git clone https://github.com/<owner>/merge-and-monsters
+git clone https://github.com/YonaZakkart/merge-and-monsters
 cd merge-and-monsters
 pnpm install
 pnpm dev
@@ -27,7 +31,9 @@ Open `http://localhost:5173`.
 
 ### Connect a Repository
 
-Enter a GitHub repository slug (`owner/repo`) or a full URL. Optionally add a Personal Access Token (PAT) for a higher API rate limit (5,000 req/hr vs 60 req/hr). The PAT is stored only in `sessionStorage` and cleared when the tab closes.
+Enter a GitHub repository slug (`owner/repo`), `github.com/owner/repo`, or a full URL. Optionally add a Personal Access Token (PAT) for a higher API rate limit (5,000 req/hr vs 60 req/hr). The PAT is stored only in `sessionStorage` and cleared when the tab closes.
+
+![Repository connect dialog](docs/screenshots/01-connect.png)
 
 ### Sandbox Mode
 
@@ -48,6 +54,24 @@ Click **Launch Dungeon Sandbox** to play with a pre-configured mock repository. 
 - `enhancement` issues -> Backlog Wraith (100 base HP)
 - `documentation`/`chore` issues -> Debt Slime (75 base HP)
 - Closing an issue defeats the active monster and awards gold
+- When no open issues remain, a repeatable Training Dummy takes its place
+
+### Controls
+
+| Input | Action |
+|-------|--------|
+| `Enter` in the connect dialog | Connect to the typed repository |
+| `Tab` / `Shift+Tab` in the connect dialog | Cycle focus inside the dialog |
+| **Mute** / **Unmute** button | Toggle all synthesized SFX |
+| **Simulate Commit / PR Merge / Issue Close** | Drive the sandbox without GitHub |
+
+The UI follows the browser language: English by default, Spanish when the browser is Spanish.
+
+### Mobile
+
+The HUD stacks above the viewport, sandbox controls, and combat log on narrow screens.
+
+![Merge & Monsters on a mobile viewport](docs/screenshots/03-mobile.png)
 
 ---
 
@@ -56,9 +80,11 @@ Click **Launch Dungeon Sandbox** to play with a pre-configured mock repository. 
 ```bash
 pnpm dev          # development server
 pnpm build        # production build
+pnpm preview      # serve the production build
 pnpm typecheck    # TypeScript type check
 pnpm biome check --write .  # lint and format
 pnpm test         # run tests
+pnpm test:watch   # run tests in watch mode
 ```
 
 ---
