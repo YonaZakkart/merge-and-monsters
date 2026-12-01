@@ -31,7 +31,7 @@ Adopt a long-lived `dev` integration branch:
 - `main` is merged back into `dev` so both share the release commit.
 - Hotfixes are cut from `main`, merged to `main`, tagged as patches, and merged back into `dev`.
 
-Both branches are protected: no direct pushes, PR required, required checks.
+Both branches must be protected: no direct pushes, PR required, required checks.
 
 ---
 

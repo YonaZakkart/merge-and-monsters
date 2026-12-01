@@ -71,7 +71,7 @@ Rules:
 - The PR base is `dev`, except for a release merge (`dev` -> `main`) and a hotfix (`main`).
 - The agent pushes and opens the PR directly. Merges follow the release rules below.
 - Never push directly to `main` or `dev`.
-- Both branches are protected: PR required, checks required.
+- Both branches must be protected: PR required, checks required.
 
 ### Version release flow
 
