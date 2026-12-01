@@ -71,7 +71,7 @@ Rules:
 
 - `main` only receives released versions. No feature work lands directly on `main`.
 - `dev` is the integration branch. It may be unstable between releases.
-- Both branches are protected: no direct pushes, PR required, checks required.
+- Both branches must be protected: no direct pushes, PR required, checks required.
 - The release owner is the only one who merges `dev` into `main` and creates the tag.
 
 ADR: `docs/adr/v0.2.0/09-dev-integration-branch.md`.
