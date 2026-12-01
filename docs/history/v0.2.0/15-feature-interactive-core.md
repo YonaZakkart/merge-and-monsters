@@ -1,7 +1,7 @@
 # 15 — feature/0.2.0-interactive-core
 
 **Branch**: `feature/0.2.0-interactive-core`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/23
 **Owner**: Y
 **Version**: 0.2.0
