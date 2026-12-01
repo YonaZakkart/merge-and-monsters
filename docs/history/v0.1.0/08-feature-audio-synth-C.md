@@ -1,7 +1,7 @@
 # 08 — feature/0.1.0-audio-synth-C
 
 **Branch**: `feature/0.1.0-audio-synth-C`
-**Status**: PR Open
+**Status**: Merged
 **PR**: _pending_
 **Owner**: C
 **Version**: 0.1.0

@@ -1,7 +1,7 @@
 # 07 — feature/0.1.0-canvas-renderer-Y
 
 **Branch**: `feature/0.1.0-canvas-renderer-Y`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/7
 **Owner**: Y
 **Version**: 0.1.0

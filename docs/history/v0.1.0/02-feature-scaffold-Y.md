@@ -1,7 +1,7 @@
 # 02 — feature/0.1.0-scaffold-Y
 
 **Branch**: `feature/0.1.0-scaffold-Y`
-**Status**: Ready for PR
+**Status**: Merged
 **PR**: (pending push)
 **Owner**: Y
 **Version**: 0.1.0

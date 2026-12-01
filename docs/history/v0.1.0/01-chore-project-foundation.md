@@ -1,7 +1,7 @@
 # 01 — chore/0.1.0-project-foundation
 
 **Branch**: `chore/0.1.0-project-foundation`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/new/chore/0.1.0-project-foundation
 **Version**: 0.1.0
 **Date**: 2025-01-27

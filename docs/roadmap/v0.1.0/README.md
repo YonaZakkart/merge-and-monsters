@@ -1,8 +1,8 @@
 # Roadmap — Version 0.1.0
 
 **Version**: 0.1.0
-**Status**: In Progress
-**Last updated**: 2026-11-23
+**Status**: Released
+**Last updated**: 2026-12-01
 
 ---
 
@@ -32,8 +32,8 @@ owner. Three `fix/` checkpoints merge the two parallel tracks before proceeding.
 | R09 | `fix/0.1.0-checkpoint-2` | C | CP-2 | R06, R07, R08 | Completed (wiring finished in R10) |
 | R10 | `feature/0.1.0-hud-components-Y` | Y | 4 — UI | R09 | Completed |
 | R11 | `fix/0.1.0-checkpoint-3` | C | CP-3 | R10 | Completed |
-| R12 | `chore/0.1.0-review-phase-1` | Y | 5 — Close | R11 | In Review |
-| R13 | `chore/release-0.1.0` | C | 5 — Close | R12 | Planned |
+| R12 | `chore/0.1.0-review-phase-1` | Y | 5 — Close | R11 | Completed |
+| R13 | `chore/release-0.1.0` | Y | 5 — Close | R12 | Completed |
 
 ---
 
@@ -152,7 +152,7 @@ Y (R07) only touches `src/engine/`; C (R06, R08) only touches `src/store/` and `
 | Branch | Owner | Purpose |
 |--------|-------|---------|
 | R12 `chore/0.1.0-review-phase-1` | Y | Full regression. Fix bugs from review. Update all docs. **Stop point — user validates.** |
-| R13 `chore/release-0.1.0` | C | Bump `package.json` to `0.1.0`. Update public README. Tag prep. |
+| R13 `chore/release-0.1.0` | Y (reassigned from C) | Bump `package.json` to `0.1.0`. Update public README. Tag prep. |
 
 ---
 
@@ -198,7 +198,7 @@ checkpoint rebranches from the updated `main`.
 - **CP-2** (`fix/0.1.0-checkpoint-2`): integration gate between Phase 3 and Phase 4.
 - **CP-3** (`fix/0.1.0-checkpoint-3`): integration gate before final review.
 - **R12** (`chore/0.1.0-review-phase-1`): full regression stop point. User validates before R13.
-- **R13** (`chore/release-0.1.0`): version close. User merges PR and creates tag `v0.1.0`.
+- **R13** (`chore/release-0.1.0`): version close. The release owner merges the PR and creates tag `v0.1.0`.
 
 ---
 

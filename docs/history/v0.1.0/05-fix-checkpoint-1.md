@@ -1,7 +1,7 @@
 # 05 — fix/0.1.0-checkpoint-1
 
 **Branch**: `fix/0.1.0-checkpoint-1`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/5
 **Owner**: Y
 **Version**: 0.1.0
