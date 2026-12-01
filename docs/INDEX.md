@@ -2,8 +2,9 @@
 
 **Project**: Merge & Monsters
 **Last updated**: 2026-12-01
-**Current version**: `0.1.0` (released)
-**Branch**: `main`
+**Stable version**: `0.1.0` (released)
+**In development**: `0.2.0` (planned)
+**Branches**: `main` (released versions) and `dev` (integration)
 
 > Entry point for agents: `.kiro/steering/agents.md`. Work conventions: `.kiro/steering/conventions.md`.
 
@@ -23,26 +24,41 @@
 ```text
 docs/
 ├── INDEX.md                  # this file
-├── architecture/             # how the system works (living docs, updated with the system)
-├── adr/                      # technical decisions
-│   └── v0.1.0/               # ADRs for version 0.1.0
-├── roadmap/                  # branch plan and stop points per version
-│   └── v0.1.0/               # roadmap for version 0.1.0
+├── roadmap/                  # global plan and one folder per version
+│   ├── README.md             # v0.1.0 -> v1.0.0, release process, issue tracking
+│   ├── v0.1.0/               # released
+│   ├── v0.2.0/               # planned
+│   ├── v0.3.0/               # planned
+│   ├── v0.4.0/               # planned
+│   ├── v0.6.0/               # planned
+│   ├── v0.8.0/               # planned
+│   └── v1.0.0/               # planned
+├── architecture/             # how the system works today and the target platform
+├── adr/                      # technical decisions, one folder per version
+│   ├── v0.1.0/               # 01-06
+│   ├── v0.2.0/               # 07-09
+│   ├── v0.3.0/               # 10-12
+│   └── v0.8.0/               # 13
+├── process/                  # issue and label conventions
 ├── tasks/                    # executable work with checklists
 │   └── v0.1.0/               # tasks for version 0.1.0
 ├── history/                  # record of every branch pushed and ready for PR
-│   └── v0.1.0/               # branch history for version 0.1.0
+│   ├── v0.1.0/
+│   └── v0.2.0/
 └── gotchas/                  # bugs, traps, and unexpected behaviors
-    ���── v0.1.0/               # gotchas found during version 0.1.0
+    └── v0.1.0/
 ```
 
 - Numbering is **global** and does not reset between versions.
 - README convention files live at the root of each folder and apply to all versions.
-- `architecture/` is not versioned by subfolder: it describes the current system and is updated in place.
+- `architecture/` describes the shipped system in `00`–`07` and the target platform in `08`–`13`.
+- `roadmap/` has one folder per planned version plus a global `README.md`.
 
 ---
 
 ## 3. Architecture
+
+### Shipped system (v0.1.0)
 
 | File | Content |
 |------|---------|
@@ -54,6 +70,17 @@ docs/
 | `architecture/05-state-management.md` | Zustand store structure, localStorage persistence, and canvas sync. |
 | `architecture/06-hud-and-ui.md` | HUD components, dark/gold palette, combat log, and modal structure. |
 | `architecture/07-i18n.md` | Locales, namespaces, keys, and format conventions. |
+
+### Target platform (v0.2.0 -> v1.0.0)
+
+| File | Content |
+|------|---------|
+| `architecture/08-target-platform.md` | Module split (`game-engine`, `github-adapter`, `ui-hud`), monorepo, runtime topology, migration path. |
+| `architecture/09-procedural-dungeons.md` | `DungeonSeed`, biomes from folders, room graph, difficulty, fog of war, failure modes. |
+| `architecture/10-combat-and-entities.md` | Kaplay scenes, entity taxonomy, combat formulas, PRs, boss archetypes, skills, allies. |
+| `architecture/11-backend-auth-persistence.md` | Hono routes, OAuth, sessions, ETag cache, Prisma models, security. |
+| `architecture/12-deployment.md` | Local Docker, Vite proxy, Render + Neon, migrations, rollback, observability. |
+| `architecture/13-realtime-events.md` | Webhooks, event mapping, SSE, replay, security, operations. |
 
 ---
 
@@ -70,13 +97,51 @@ docs/
 | 05 | `adr/v0.1.0/05-telemetry-octokit-etag.md` | Octokit with ETag caching and Sandbox fallback | Accepted |
 | 06 | `adr/v0.1.0/06-i18n-en-es.md` | i18next with English source and Spanish translation | Accepted |
 
+### Version `0.2.0` — `adr/v0.2.0/`
+
+| No. | File | Decision | Status |
+|-----|------|----------|--------|
+| 07 | `adr/v0.2.0/07-engine-kaplay.md` | Kaplay as the game engine | Accepted |
+| 08 | `adr/v0.2.0/08-procedural-dungeons.md` | Deterministic dungeons from the repository tree | Accepted |
+| 09 | `adr/v0.2.0/09-dev-integration-branch.md` | `dev` integration branch and version releases | Accepted |
+
+### Version `0.3.0` — `adr/v0.3.0/`
+
+| No. | File | Decision | Status |
+|-----|------|----------|--------|
+| 10 | `adr/v0.3.0/10-monorepo-single-origin.md` | pnpm monorepo with a single-origin Hono server | Accepted |
+| 11 | `adr/v0.3.0/11-github-oauth-sessions.md` | GitHub OAuth with server-side sessions | Accepted |
+| 12 | `adr/v0.3.0/12-prisma-postgres.md` | Prisma and PostgreSQL for persistence | Accepted |
+
+### Version `0.8.0` — `adr/v0.8.0/`
+
+| No. | File | Decision | Status |
+|-----|------|----------|--------|
+| 13 | `adr/v0.8.0/13-realtime-sse.md` | SSE first for realtime events | Accepted |
+
 ---
 
 ## 5. Roadmap
 
+### Global plan
+
+`roadmap/README.md` — product direction, version table, release process, dependency graph, and issue
+tracking.
+
+| Version | Theme | Status | Epic |
+|---------|-------|--------|------|
+| 0.1.0 | Base prototype | Released | — |
+| 0.2.0 | Interactive core and procedural rooms | Planned | [#14](https://github.com/YonaZakkart/merge-and-monsters/issues/14) |
+| 0.3.0 | Full telemetry, PRs, OAuth, deployment | Planned | [#15](https://github.com/YonaZakkart/merge-and-monsters/issues/15) |
+| 0.4.0 | RPG progression, Git skills, inventory | Planned | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
+| 0.6.0 | Multi-repo persistence, bestiary, audio | Planned | [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17) |
+| 0.8.0 | Live sync with webhooks and CI/CD events | Planned | [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18) |
+| 1.0.0 | Campaign, polish, and profile card | Planned | [#19](https://github.com/YonaZakkart/merge-and-monsters/issues/19) |
+
 ### Version `0.1.0` — `roadmap/v0.1.0/`
 
-Full plan with parallel-work map, file ownership table, and checkpoint rules: `roadmap/v0.1.0/README.md`.
+Full plan with parallel-work map, file ownership table, and checkpoint rules:
+`roadmap/v0.1.0/README.md`.
 
 | No. | Branch | Owner | Phase | Status |
 |-----|--------|-------|-------|--------|
@@ -116,6 +181,11 @@ Full plan with parallel-work map, file ownership table, and checkpoint rules: `r
 | T12 | `tasks/v0.1.0/12-review-phase-1.md` | R12 | Y | Completed |
 | T13 | `tasks/v0.1.0/13-release-0.1.0.md` | R13 | Y | Completed |
 
+### Version `0.2.0` and later
+
+Task breakdowns live in each `roadmap/<version>/README.md` (T14 onward). Task files are created when
+the version starts and are linked to the version epic.
+
 ---
 
 ## 7. Branch History
@@ -138,6 +208,12 @@ Full plan with parallel-work map, file ownership table, and checkpoint rules: `r
 | 12 | `history/v0.1.0/12-chore-review-phase-1.md` | `chore/0.1.0-review-phase-1` | Merged |
 | 13 | `history/v0.1.0/13-chore-release-0.1.0.md` | `chore/release-0.1.0` | Merged |
 
+### Version `0.2.0` — `history/v0.2.0/`
+
+| No. | File | Branch | Status |
+|-----|------|--------|--------|
+| 14 | `history/v0.2.0/14-docs-roadmap-v1.md` | `docs/0.2.0-roadmap-v1.0` | PR Open |
+
 ---
 
 ## 8. Gotchas
@@ -156,7 +232,14 @@ Full plan with parallel-work map, file ownership table, and checkpoint rules: `r
 
 ---
 
-## 9. Documentation Changelog
+## 9. Issues and Labels
+
+`process/issues-and-labels.md` — label taxonomy (`type:`, `version:`, `area:`, `priority:`), issue
+format, epic registry, branch/PR linking, triage, and milestones.
+
+---
+
+## 10. Documentation Changelog
 
 | Date | Change |
 |------|--------|
@@ -168,3 +251,4 @@ Full plan with parallel-work map, file ownership table, and checkpoint rules: `r
 | 2026-11-20 | R07/R08/R09 merged (Checkpoint 2 shipped docs only). R10 added the four HUD components, the connect modal, 8 locale keys, SFX wiring, and resize repaint; closed T08/T09/T10. |
 | 2026-11-23 | R11 merged (attack lock, PAT hardening, Biome scope). R12 reviewed all of `src/`, fixed monster defeats by damage, silent level ups, sandbox reload state, and Training Dummy repeatability; added gotchas 994–997 and closed T11/T12. |
 | 2026-12-01 | R12 merged and R13 released `0.1.0`: public README rewritten with screenshots and controls, final regression passed (121 tests), all history records marked Merged, and tag `v0.1.0` created. Repository branches pruned to `main`. |
+| 2026-12-01 | v0.2.0 -> v1.0.0 roadmap defined: one folder per version, target architecture (Kaplay, client/server monorepo, Hono, Prisma, PostgreSQL, Render/Neon), ADRs 07–13, issues and labels process, six epic issues (#14–#19), and the `dev` integration branch. |

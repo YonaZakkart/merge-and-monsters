@@ -113,6 +113,14 @@ pnpm build
 
 ---
 
+## Roadmap
+
+The planned path from the v0.1.0 prototype to the v1.0.0 action-RPG campaign is documented in
+[`docs/roadmap/README.md`](docs/roadmap/README.md). Work integrates on the `dev` branch; `main` only
+holds released versions.
+
+---
+
 ## Documentation
 
 Full architecture, decision records, roadmap, and task history live in `docs/`. Start at `docs/INDEX.md`.
