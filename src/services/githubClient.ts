@@ -1,11 +1,13 @@
 import { Octokit } from '@octokit/rest';
 import { readEtagCache, writeEtagCache } from '../lib/etagCache';
+import type { RepoTreeEntry } from '../shared/contracts';
 import type { RawCommit, RawIssue, RawPr, RepoData } from '../types';
 
 const API_BASE = 'https://api.github.com';
 const COMMITS_WINDOW = 5;
 const PULLS_WINDOW = 10;
 const ISSUES_WINDOW = 100;
+const TREE_ENTRY_LIMIT = 2000;
 const DAY_MS = 86_400_000;
 
 export const SANDBOX_SLUG = 'sandbox/merge-and-monsters';
@@ -297,6 +299,31 @@ async function fetchHasCiWorkflows(
   });
 }
 
+async function fetchTree(
+  octokit: Octokit,
+  owner: string,
+  repo: string,
+  base: string
+): Promise<RepoTreeEntry[]> {
+  return requestWithEtag<RepoTreeEntry[]>(`${base}/git/trees/HEAD?recursive=1`, async (headers) => {
+    const response = await octokit.request('GET /repos/{owner}/{repo}/git/trees/{tree_sha}', {
+      owner,
+      repo,
+      tree_sha: 'HEAD',
+      recursive: '1',
+      headers,
+    });
+
+    return {
+      etag: response.headers.etag,
+      data: response.data.tree.slice(0, TREE_ENTRY_LIMIT).map((entry) => ({
+        path: entry.path,
+        type: entry.type === 'tree' ? 'tree' : 'blob',
+      })),
+    };
+  });
+}
+
 export async function fetchRepoData(slug: string, pat?: string): Promise<RepoData> {
   if (sandboxMode) return getSandboxData();
 
@@ -304,23 +331,32 @@ export async function fetchRepoData(slug: string, pat?: string): Promise<RepoDat
   const octokit = new Octokit(pat ? { auth: pat } : {});
   const base = `${API_BASE}/repos/${owner}/${repo}`;
 
-  const [primaryLanguage, commits, mergedPrs, openIssues, closedIssueCount, hasReadme, hasCi] =
-    await Promise.all([
-      requestWithEtag<string | null>(base, async (headers) => {
-        const response = await octokit.request('GET /repos/{owner}/{repo}', {
-          owner,
-          repo,
-          headers,
-        });
-        return { etag: response.headers.etag, data: response.data.language };
-      }),
-      fetchCommits(octokit, owner, repo, base),
-      fetchMergedPrs(octokit, owner, repo, base),
-      fetchOpenIssues(octokit, owner, repo, base),
-      fetchClosedIssueCount(octokit, owner, repo, base),
-      fetchHasReadme(octokit, owner, repo, base),
-      fetchHasCiWorkflows(octokit, owner, repo, base),
-    ]);
+  const [
+    primaryLanguage,
+    commits,
+    mergedPrs,
+    openIssues,
+    closedIssueCount,
+    hasReadme,
+    hasCi,
+    tree,
+  ] = await Promise.all([
+    requestWithEtag<string | null>(base, async (headers) => {
+      const response = await octokit.request('GET /repos/{owner}/{repo}', {
+        owner,
+        repo,
+        headers,
+      });
+      return { etag: response.headers.etag, data: response.data.language };
+    }),
+    fetchCommits(octokit, owner, repo, base),
+    fetchMergedPrs(octokit, owner, repo, base),
+    fetchOpenIssues(octokit, owner, repo, base),
+    fetchClosedIssueCount(octokit, owner, repo, base),
+    fetchHasReadme(octokit, owner, repo, base),
+    fetchHasCiWorkflows(octokit, owner, repo, base),
+    fetchTree(octokit, owner, repo, base),
+  ]);
 
   return {
     slug: `${owner}/${repo}`,
@@ -332,6 +368,7 @@ export async function fetchRepoData(slug: string, pat?: string): Promise<RepoDat
     commits,
     mergedPrs,
     openIssues,
+    tree,
   };
 }
 
@@ -366,6 +403,26 @@ export function getSandboxData(): RepoData {
     closedIssueCount: 12,
     hasReadme: true,
     hasCiWorkflows: true,
+    tree: [
+      { path: 'src', type: 'tree' },
+      { path: 'src/engine', type: 'tree' },
+      { path: 'src/engine/GameLoop.ts', type: 'blob' },
+      { path: 'src/services', type: 'tree' },
+      { path: 'src/services/telemetryMapper.ts', type: 'blob' },
+      { path: 'tests', type: 'tree' },
+      { path: 'tests/store.test.ts', type: 'blob' },
+      { path: 'docs', type: 'tree' },
+      { path: 'docs/roadmap', type: 'tree' },
+      { path: '.github', type: 'tree' },
+      { path: '.github/workflows', type: 'tree' },
+      { path: '.github/workflows/ci.yml', type: 'blob' },
+      { path: 'api', type: 'tree' },
+      { path: 'api/health.ts', type: 'blob' },
+      { path: 'public', type: 'tree' },
+      { path: 'public/favicon.svg', type: 'blob' },
+      { path: 'README.md', type: 'blob' },
+      { path: 'package.json', type: 'blob' },
+    ],
     commits: [
       sandboxCommit(
         'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678',

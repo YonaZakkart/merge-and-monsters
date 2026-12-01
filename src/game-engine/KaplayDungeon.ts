@@ -1,0 +1,332 @@
+import kaplay from 'kaplay';
+import type { Biome, DungeonSeed, EnemyBlueprint } from '../shared/contracts';
+import { notifyBossDefeated, readGameState } from './bridge';
+import { generateRoomLayout } from './generation/rooms';
+
+const TILE = 32;
+const PLAYER_SPEED = 150;
+const MOB_SPEED = 34;
+const ATTACK_RANGE = 46;
+const ATTACK_DAMAGE = 24;
+const DASH_DISTANCE = 96;
+const DASH_COOLDOWN = 0.8;
+const FLOOR_COLORS: Record<Biome, string> = {
+  source: '#15151B',
+  tests: '#1A1515',
+  docs: '#151A1A',
+  ci: '#1A1A15',
+  api: '#15151A',
+  assets: '#1A151A',
+  archive: '#161616',
+  unknown: '#15151B',
+  boss: '#1A1010',
+};
+
+type Kaplay = ReturnType<typeof kaplay>;
+type KaplayObject = ReturnType<Kaplay['add']>;
+type Vec2Like = { x: number; y: number };
+
+function positionOf(object: KaplayObject): Vec2Like {
+  return (object as unknown as { pos: Vec2Like }).pos;
+}
+
+function moveObjectByVec(object: KaplayObject, velocity: Vec2Like): void {
+  (object as unknown as { move: (value: Vec2Like) => void }).move(velocity);
+}
+
+function setObjectWidth(object: KaplayObject, width: number): void {
+  (object as unknown as { width: number }).width = width;
+}
+
+interface MobState {
+  object: KaplayObject;
+  blueprint: EnemyBlueprint;
+  hp: number;
+}
+
+let game: Kaplay | null = null;
+
+function floatingText(k: Kaplay, x: number, y: number, text: string, color: string): void {
+  const label = k.add([k.text(text, { size: 12 }), k.pos(x, y), k.color(color)]);
+  k.wait(0.55, () => k.destroy(label));
+}
+
+function addWalls(k: Kaplay, tiles: string[]): void {
+  tiles.forEach((row, y) => {
+    row.split('').forEach((tile, x) => {
+      if (tile !== '#') return;
+      k.add([
+        k.rect(TILE, TILE),
+        k.pos(x * TILE, y * TILE),
+        k.color('#2A2A33'),
+        k.area(),
+        k.body({ isStatic: true }),
+      ]);
+    });
+  });
+}
+
+function addFloor(k: Kaplay, biome: Biome, tiles: string[]): void {
+  const color = FLOOR_COLORS[biome];
+  tiles.forEach((row, y) => {
+    row.split('').forEach((tile, x) => {
+      if (tile === '#') return;
+      k.add([
+        k.rect(TILE, TILE),
+        k.pos(x * TILE, y * TILE),
+        k.color((x + y) % 2 === 0 ? color : '#101015'),
+      ]);
+    });
+  });
+}
+
+function buildRoom(k: Kaplay, seed: DungeonSeed, roomIndex: number): void {
+  const room = seed.rooms[roomIndex] ?? seed.rooms[0];
+  if (!room) return;
+
+  const layout = generateRoomLayout(seed.seed, room);
+  const playerSpawn = {
+    x: layout.playerSpawn.x * TILE + TILE / 2,
+    y: layout.playerSpawn.y * TILE + TILE / 2,
+  };
+
+  addFloor(k, room.biome, layout.tiles);
+  addWalls(k, layout.tiles);
+
+  const player = k.add([
+    k.rect(14, 18),
+    k.pos(playerSpawn.x, playerSpawn.y),
+    k.color('#4A90D9'),
+    k.area(),
+    k.body(),
+  ]);
+
+  const mobs: MobState[] = [];
+  room.mobs.forEach((blueprint, index) => {
+    const spawn = layout.mobSpawns[index];
+    if (!spawn) return;
+    const object = k.add([
+      k.rect(blueprint.size, blueprint.size),
+      k.pos(spawn.x * TILE + TILE / 2, spawn.y * TILE + TILE / 2),
+      k.color(blueprint.kind === 'commit' ? '#6E6E78' : '#8B5A2B'),
+      k.area(),
+      k.body(),
+    ]);
+    mobs.push({ object, blueprint, hp: blueprint.hp });
+  });
+
+  let bossObject: KaplayObject | null = null;
+  let bossHp = 0;
+  let bossBar: KaplayObject | null = null;
+  const boss = room.isBossRoom ? seed.boss : null;
+
+  if (boss) {
+    bossHp = boss.hp;
+    bossObject = k.add([
+      k.rect(48, 48),
+      k.pos(layout.width * TILE - 5 * TILE, layout.height * TILE - 5 * TILE),
+      k.color('#C0392B'),
+      k.area(),
+      k.body({ isStatic: true }),
+    ]);
+    k.add([
+      k.text(`${boss.name}  ${boss.hp}/${boss.maxHp}`, { size: 12 }),
+      k.pos(10, 48),
+      k.color('#C0392B'),
+      k.fixed(),
+    ]);
+    k.add([k.rect(220, 10), k.pos(10, 66), k.color('#2A2A33'), k.fixed()]);
+    bossBar = k.add([k.rect(220, 10), k.pos(10, 66), k.color('#C0392B'), k.fixed()]);
+  }
+
+  k.add([
+    k.text(
+      `${room.sourcePath === '.' ? 'repository root' : room.sourcePath}  (${room.biome})  room ${roomIndex + 1}/${seed.rooms.length}`,
+      {
+        size: 12,
+      }
+    ),
+    k.pos(10, 10),
+    k.color('#D4AF37'),
+    k.fixed(),
+  ]);
+  k.add([
+    k.text('WASD/Arrows move | Space attack | Shift dash | Q/E change room', { size: 10 }),
+    k.pos(10, 28),
+    k.color('#8A8A8A'),
+    k.fixed(),
+  ]);
+
+  let facing = k.vec2(1, 0);
+  let dashCooldown = 0;
+
+  k.onUpdate(() => {
+    const direction = k.vec2(
+      Number(k.isKeyDown('right') || k.isKeyDown('d')) -
+        Number(k.isKeyDown('left') || k.isKeyDown('a')),
+      Number(k.isKeyDown('down') || k.isKeyDown('s')) -
+        Number(k.isKeyDown('up') || k.isKeyDown('w'))
+    );
+
+    if (direction.x !== 0 || direction.y !== 0) {
+      facing = direction.unit();
+      moveObjectByVec(player, direction.unit().scale(PLAYER_SPEED));
+    }
+
+    for (const mob of mobs) {
+      const dx = positionOf(player).x - positionOf(mob.object).x;
+      const dy = positionOf(player).y - positionOf(mob.object).y;
+      const distance = Math.hypot(dx, dy);
+      if (distance > 1) {
+        moveObjectByVec(mob.object, k.vec2(dx / distance, dy / distance).scale(MOB_SPEED));
+      }
+    }
+
+    dashCooldown = Math.max(0, dashCooldown - k.dt());
+    const halfWidth = k.width() / 2;
+    const halfHeight = k.height() / 2;
+    const roomWidth = layout.width * TILE;
+    const roomHeight = layout.height * TILE;
+    const cameraX =
+      roomWidth <= halfWidth * 2
+        ? roomWidth / 2
+        : Math.max(halfWidth, Math.min(roomWidth - halfWidth, positionOf(player).x));
+    const cameraY =
+      roomHeight <= halfHeight * 2
+        ? roomHeight / 2
+        : Math.max(halfHeight, Math.min(roomHeight - halfHeight, positionOf(player).y));
+    k.camPos(cameraX, cameraY);
+  });
+
+  k.onKeyPress('space', () => {
+    const hero = readGameState().hero;
+    const damage = ATTACK_DAMAGE + hero.level * 2;
+    let hit = false;
+
+    for (let index = mobs.length - 1; index >= 0; index -= 1) {
+      const mob = mobs[index];
+      if (!mob) continue;
+      const dx = positionOf(mob.object).x - positionOf(player).x;
+      const dy = positionOf(mob.object).y - positionOf(player).y;
+      const distance = Math.hypot(dx, dy);
+      const inArc = dx * facing.x + dy * facing.y > 0;
+
+      if (distance > ATTACK_RANGE || !inArc) continue;
+      mob.hp -= damage;
+      hit = true;
+      floatingText(
+        k,
+        positionOf(mob.object).x,
+        positionOf(mob.object).y - 14,
+        `-${damage}`,
+        '#D4AF37'
+      );
+      k.shake(2);
+
+      if (mob.hp <= 0) {
+        k.destroy(mob.object);
+        mobs.splice(index, 1);
+        floatingText(
+          k,
+          positionOf(mob.object).x,
+          positionOf(mob.object).y - 26,
+          'DEFEATED',
+          '#D4AF37'
+        );
+        k.shake(5);
+      }
+    }
+
+    if (bossObject && bossHp > 0) {
+      const dx = positionOf(bossObject).x - positionOf(player).x;
+      const dy = positionOf(bossObject).y - positionOf(player).y;
+      const distance = Math.hypot(dx, dy);
+      const inArc = dx * facing.x + dy * facing.y > 0;
+
+      if (distance <= ATTACK_RANGE + 20 && inArc) {
+        bossHp = Math.max(0, bossHp - damage);
+        hit = true;
+        floatingText(
+          k,
+          positionOf(bossObject).x,
+          positionOf(bossObject).y - 30,
+          `-${damage}`,
+          '#D4AF37'
+        );
+        k.shake(4);
+        if (bossBar) setObjectWidth(bossBar, 220 * (bossHp / (boss?.maxHp ?? 1)));
+
+        if (bossHp === 0) {
+          k.destroy(bossObject);
+          bossObject = null;
+          floatingText(
+            k,
+            positionOf(player).x,
+            positionOf(player).y - 30,
+            'BOSS DEFEATED',
+            '#D4AF37'
+          );
+          k.shake(8);
+          notifyBossDefeated();
+        }
+      }
+    }
+
+    if (!hit) {
+      floatingText(
+        k,
+        positionOf(player).x + facing.x * 28,
+        positionOf(player).y - 14,
+        'miss',
+        '#8A8A8A'
+      );
+    }
+  });
+
+  k.onKeyPress('shift', () => {
+    if (dashCooldown > 0) return;
+    dashCooldown = DASH_COOLDOWN;
+    moveObjectByVec(player, facing.scale(DASH_DISTANCE));
+    k.shake(1);
+  });
+
+  k.onKeyPress('e', () => {
+    k.go('dungeon', Math.min(seed.rooms.length - 1, roomIndex + 1));
+  });
+
+  k.onKeyPress('q', () => {
+    k.go('dungeon', Math.max(0, roomIndex - 1));
+  });
+}
+
+/** Start the Kaplay dungeon preview. Returns false when the engine cannot start. */
+export function startKaplayDungeon(canvas: HTMLCanvasElement, seed: DungeonSeed): boolean {
+  stopKaplayDungeon();
+
+  try {
+    const k = kaplay({
+      canvas,
+      width: canvas.width || 960,
+      height: canvas.height || 540,
+      background: '#0D0D0F',
+      crisp: true,
+      global: false,
+      debug: false,
+      pixelDensity: 1,
+    });
+    game = k;
+    k.scene('dungeon', (index = 0) => buildRoom(k, seed, index));
+    k.go('dungeon', 0);
+    return true;
+  } catch {
+    game = null;
+    return false;
+  }
+}
+
+/** Stop the Kaplay engine and release the canvas. */
+export function stopKaplayDungeon(): void {
+  if (!game) return;
+  game.quit();
+  game = null;
+}

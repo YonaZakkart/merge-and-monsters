@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { buildDungeonSeed } from '../github-adapter/dungeon';
 import { fetchRepoData, getSandboxData, setSandboxMode } from '../services/githubClient';
 import {
   buildMonsterQueue,
@@ -9,6 +10,7 @@ import {
   deriveWeaponClass,
   mapToCombatEvents,
 } from '../services/telemetryMapper';
+import type { DungeonSeed } from '../shared/contracts';
 import type {
   CombatEvent,
   CombatLogEntry,
@@ -43,6 +45,8 @@ export interface GameStoreActions {
 
 export interface GameStoreState extends GameStore, GameStoreActions {
   pendingEvents: CombatEvent[];
+  /** Deterministic dungeon generated from the connected repository. Transient, never persisted. */
+  dungeonSeed: DungeonSeed | null;
   /** True while the engine is playing a hero attack animation. Transient, never persisted. */
   attacking: boolean;
 }
@@ -80,6 +84,7 @@ function initialData(): GameStoreData {
     muted: false,
     processedIds: new Set<string>(),
     pendingEvents: [],
+    dungeonSeed: null,
     attacking: false,
   };
 }
@@ -249,6 +254,7 @@ interface MappedRepo {
   processedIds: Set<string>;
   activeMonster: MonsterEntity | null;
   monsterQueue: MonsterEntity[];
+  dungeonSeed: DungeonSeed;
   events: CombatEvent[];
   logEntries: CombatLogEntry[];
 }
@@ -269,6 +275,13 @@ function mapRepoData(data: RepoData, hero: HeroState, processedIds: Set<string>)
   const xp = hero.xp + totalXp;
   const level = levelFromXp(xp);
   const events = mapToCombatEvents(newCommits, newPrs, []);
+  const dungeonSeed = buildDungeonSeed({
+    repo: data.slug,
+    ref: 'HEAD',
+    tree: data.tree,
+    commits: data.commits,
+    openIssues: data.openIssues,
+  });
   const logEntries: CombatLogEntry[] = [
     ...newCommits.map((commit) =>
       createLogEntry('combat.commitXp', {
@@ -295,6 +308,7 @@ function mapRepoData(data: RepoData, hero: HeroState, processedIds: Set<string>)
     },
     processedIds: newProcessedIds,
     ...combatState(queue),
+    dungeonSeed,
     events,
     logEntries,
   };
@@ -319,6 +333,7 @@ export const useGameStore = create<GameStoreState>()(
           activeMonster: mapped.activeMonster,
           monsterQueue: mapped.monsterQueue,
           processedIds: mapped.processedIds,
+          dungeonSeed: mapped.dungeonSeed,
           pendingEvents: [...state.pendingEvents, ...mapped.events],
           combatLog: [...mapped.logEntries, ...state.combatLog].slice(0, MAX_LOG_ENTRIES),
         }));
@@ -337,6 +352,7 @@ export const useGameStore = create<GameStoreState>()(
           activeMonster: mapped.activeMonster,
           monsterQueue: mapped.monsterQueue,
           processedIds: mapped.processedIds,
+          dungeonSeed: mapped.dungeonSeed,
           pendingEvents: [...state.pendingEvents, ...mapped.events],
           combatLog: [...mapped.logEntries, ...state.combatLog].slice(0, MAX_LOG_ENTRIES),
         }));
@@ -477,10 +493,18 @@ export const useGameStore = create<GameStoreState>()(
         const merged = { ...current, ...saved, processedIds };
 
         if (!merged.connected) return merged;
-        if (!merged.sandboxMode) return { ...merged, connected: false };
+        if (!merged.sandboxMode) return { ...merged, connected: false, dungeonSeed: null };
 
-        const queue = pendingMonsters(getSandboxData().openIssues, processedIds, merged.repoSlug);
-        return { ...merged, ...combatState(queue) };
+        const sandbox = getSandboxData();
+        const queue = pendingMonsters(sandbox.openIssues, processedIds, merged.repoSlug);
+        const dungeonSeed = buildDungeonSeed({
+          repo: sandbox.slug,
+          ref: 'HEAD',
+          tree: sandbox.tree,
+          commits: sandbox.commits,
+          openIssues: sandbox.openIssues,
+        });
+        return { ...merged, ...combatState(queue), dungeonSeed };
       },
     }
   )

@@ -1,0 +1,63 @@
+import type { MonsterArchetype } from '../types';
+
+/** Repository folder families that become dungeon biomes. */
+export type Biome =
+  | 'source'
+  | 'tests'
+  | 'docs'
+  | 'ci'
+  | 'api'
+  | 'assets'
+  | 'archive'
+  | 'unknown'
+  | 'boss';
+
+/** One entry from the GitHub tree API. */
+export interface RepoTreeEntry {
+  path: string;
+  type: 'blob' | 'tree';
+}
+
+/** A mob or elite generated from repository activity. */
+export interface EnemyBlueprint {
+  id: string;
+  kind: 'commit' | 'generic';
+  name: string;
+  hp: number;
+  maxHp: number;
+  size: number;
+  sourceUrl?: string;
+}
+
+/** The boss generated from the highest-priority open issue. */
+export interface BossSeed {
+  issueNumber: number;
+  archetype: MonsterArchetype;
+  name: string;
+  hp: number;
+  maxHp: number;
+  labels: string[];
+  ageDays: number;
+  sourceUrl?: string;
+}
+
+/** One room in the generated dungeon. */
+export interface RoomSeed {
+  id: string;
+  biome: Biome;
+  sourcePath: string;
+  difficulty: number;
+  connections: string[];
+  mobs: EnemyBlueprint[];
+  isBossRoom: boolean;
+}
+
+/** The deterministic dungeon contract produced by the GitHub adapter. */
+export interface DungeonSeed {
+  id: string;
+  repo: string;
+  ref: string;
+  seed: string;
+  rooms: RoomSeed[];
+  boss: BossSeed | null;
+}

@@ -48,6 +48,8 @@ describe('useGameStore', () => {
       expect(state.activeMonster).not.toBeNull();
       expect(state.monsterQueue).toHaveLength(3);
       expect(state.combatLog).toHaveLength(8);
+      expect(state.dungeonSeed?.rooms.length).toBeGreaterThanOrEqual(3);
+      expect(state.dungeonSeed?.boss?.issueNumber).toBe(104);
     });
 
     it('does not award XP twice when the sandbox is relaunched', () => {
