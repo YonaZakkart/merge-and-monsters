@@ -1,7 +1,7 @@
 # 13 — chore/release-0.1.0
 
 **Branch**: `chore/release-0.1.0`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/13
 **Owner**: Y (reassigned from C)
 **Version**: 0.1.0
