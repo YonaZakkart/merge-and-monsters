@@ -1,7 +1,7 @@
 # 03 — feature/0.1.0-github-client-Y
 
 **Branch**: `feature/0.1.0-github-client-Y`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/3
 **Owner**: Y
 **Version**: 0.1.0
