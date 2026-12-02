@@ -220,7 +220,7 @@ the version starts and are linked to the version epic.
 | 18 | `history/v0.2.0/18-feature-doors.md` | `feature/0.2.0-doors` | Merged |
 | 19 | `history/v0.2.0/19-feature-combat-core.md` | `feature/0.2.0-combat-core` | Merged |
 | 20 | `history/v0.2.0/20-feature-code-shards.md` | `feature/0.2.0-code-shards` | Merged |
-| 21 | `history/v0.2.0/21-feature-boss-patterns.md` | `feature/0.2.0-boss-patterns` | PR Open |
+| 21 | `history/v0.2.0/21-feature-boss-patterns.md` | `feature/0.2.0-boss-patterns` | Merged |
 
 ---
 
