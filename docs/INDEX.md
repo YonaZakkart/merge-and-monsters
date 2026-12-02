@@ -224,6 +224,7 @@ the version starts and are linked to the version epic.
 | 22 | `history/v0.2.0/22-feature-minimap.md` | `feature/0.2.0-minimap` | Merged |
 | 23 | `history/v0.2.0/23-feature-sandbox-integration.md` | `feature/0.2.0-sandbox-integration` | Merged |
 | 24 | `history/v0.2.0/24-feature-performance.md` | `feature/0.2.0-performance` | Merged |
+| 25 | `history/v0.2.0/25-fix-leave-sandbox.md` | `fix/0.2.0-leave-sandbox` | PR Open |
 
 ---
 
@@ -283,3 +284,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-01 | R22 completed T20: room tracking in the store, `enterRoom`, snake minimap with visited/current/boss states, HUD placement, locales, and tests. |
 | 2026-12-01 | R23 completed T21: `damageActiveMonster`, store-driven boss HP, next-issue rebuild, event draining, sandbox button re-enable, and gotcha 1002. |
 | 2026-12-01 | R24 completed T22: stress mode, FPS counter, merged wall runs, single floor rectangle, Kaplay chunk split, 60 FPS with 30 mobs, and 164 tests. |
+| 2026-12-01 | R25 fixed issue #43: `disconnect`, Change repository header button, locale strings, and tests. |

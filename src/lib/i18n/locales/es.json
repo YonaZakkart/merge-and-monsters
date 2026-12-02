@@ -2,7 +2,8 @@
   "app": {
     "title": "Merge & Monsters",
     "canvasLabel": "Vista del calabozo",
-    "engineError": "El motor de mazmorra no pudo iniciarse. Recarga con ?engine=legacy para usar la vista de arena."
+    "engineError": "El motor de mazmorra no pudo iniciarse. Recarga con ?engine=legacy para usar la vista de arena.",
+    "changeRepo": "Cambiar repositorio"
   },
   "connect": {
     "title": "Introduce un repositorio de GitHub",
