@@ -1,7 +1,8 @@
 import kaplay from 'kaplay';
 import type { Biome, DungeonSeed, EnemyBlueprint } from '../shared/contracts';
 import { notifyBossDefeated, readGameState } from './bridge';
-import { generateRoomLayout } from './generation/rooms';
+import { doorLinksFor, entrySideFor } from './generation/doors';
+import { doorSpawn, generateRoomLayout } from './generation/rooms';
 
 const TILE = 32;
 const PLAYER_SPEED = 150;
@@ -92,18 +93,35 @@ function addFloor(k: Kaplay, biome: Biome, tiles: string[]): void {
   });
 }
 
-function buildRoom(k: Kaplay, seed: DungeonSeed, roomIndex: number): void {
+function buildRoom(
+  k: Kaplay,
+  seed: DungeonSeed,
+  roomIndex: number,
+  fromRoomId: string | null = null
+): void {
   const room = seed.rooms[roomIndex] ?? seed.rooms[0];
   if (!room) return;
 
-  const layout = generateRoomLayout(seed.seed, room);
+  const doorLinks = doorLinksFor(seed, roomIndex);
+  const layout = generateRoomLayout(seed.seed, room, undefined, undefined, doorLinks);
+  const entrySide = entrySideFor(seed, roomIndex, fromRoomId);
+  const spawn = entrySide ? doorSpawn(layout, entrySide) : layout.playerSpawn;
   const playerSpawn = {
-    x: layout.playerSpawn.x * TILE + TILE / 2,
-    y: layout.playerSpawn.y * TILE + TILE / 2,
+    x: spawn.x * TILE + TILE / 2,
+    y: spawn.y * TILE + TILE / 2,
   };
 
   addFloor(k, room.biome, layout.tiles);
   addWalls(k, layout.tiles);
+
+  for (const door of layout.doors) {
+    k.add([
+      k.rect(TILE, TILE),
+      k.pos(door.x * TILE, door.y * TILE),
+      k.color('#D4AF37'),
+      k.opacity(0.65),
+    ]);
+  }
 
   const player = k.add([
     k.rect(14, 18),
@@ -163,7 +181,7 @@ function buildRoom(k: Kaplay, seed: DungeonSeed, roomIndex: number): void {
     k.fixed(),
   ]);
   k.add([
-    k.text('WASD/Arrows move | Space attack | Shift dash | Q/E change room', { size: 10 }),
+    k.text('WASD/Arrows move | Space attack | Shift dash | walk into doors', { size: 10 }),
     k.pos(10, 28),
     k.color('#8A8A8A'),
     k.fixed(),
@@ -171,6 +189,7 @@ function buildRoom(k: Kaplay, seed: DungeonSeed, roomIndex: number): void {
 
   let facing = k.vec2(1, 0);
   let dashCooldown = 0;
+  let transitionCooldown = 0.25;
 
   k.onUpdate(() => {
     const direction = k.vec2(
@@ -195,6 +214,25 @@ function buildRoom(k: Kaplay, seed: DungeonSeed, roomIndex: number): void {
     }
 
     dashCooldown = Math.max(0, dashCooldown - k.dt());
+    transitionCooldown = Math.max(0, transitionCooldown - k.dt());
+
+    if (transitionCooldown === 0) {
+      for (const door of layout.doors) {
+        const doorX = door.x * TILE + TILE / 2;
+        const doorY = door.y * TILE + TILE / 2;
+        const nearDoor =
+          Math.abs(positionOf(player).x - doorX) < TILE * 0.6 &&
+          Math.abs(positionOf(player).y - doorY) < TILE * 0.6;
+
+        if (!nearDoor) continue;
+        const targetIndex = seed.rooms.findIndex((candidate) => candidate.id === door.roomId);
+        if (targetIndex < 0) continue;
+        transitionCooldown = 0.25;
+        k.go('dungeon', targetIndex, room.id);
+        break;
+      }
+    }
+
     const halfWidth = k.width() / 2;
     const halfHeight = k.height() / 2;
     const roomWidth = layout.width * TILE;
@@ -301,14 +339,6 @@ function buildRoom(k: Kaplay, seed: DungeonSeed, roomIndex: number): void {
     moveObjectByVec(player, facing.scale(DASH_DISTANCE));
     k.shake(1);
   });
-
-  k.onKeyPress('e', () => {
-    k.go('dungeon', Math.min(seed.rooms.length - 1, roomIndex + 1));
-  });
-
-  k.onKeyPress('q', () => {
-    k.go('dungeon', Math.max(0, roomIndex - 1));
-  });
 }
 
 /** Start the Kaplay dungeon preview. Returns false when the engine cannot start. */
@@ -336,9 +366,9 @@ export function startKaplayDungeon(canvas: HTMLCanvasElement, seed: DungeonSeed)
     engineState.game = k;
     engineState.canvas = canvas;
     k.scene('idle', () => {});
-    k.scene('dungeon', (index = 0) => {
+    k.scene('dungeon', (index = 0, fromRoomId: string | null = null) => {
       if (!engineState.seed) return;
-      buildRoom(k, engineState.seed, index);
+      buildRoom(k, engineState.seed, index, fromRoomId);
     });
     k.go('dungeon', 0);
     return true;

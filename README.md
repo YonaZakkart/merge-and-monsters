@@ -51,7 +51,7 @@ The interactive dungeon is the default engine from v0.2. The v0.1 arena remains 
 | `WASD` / arrow keys | Move the hero in 8 directions |
 | `Space` | Attack in the facing direction |
 | `Shift` | Dash |
-| `Q` / `E` | Previous / next room |
+| Walk into a door | Move to the connected room |
 | **Mute** / **Unmute** button | Toggle all synthesized SFX |
 
 Enter the dungeon by connecting a repository or by launching the sandbox. The canvas must have focus

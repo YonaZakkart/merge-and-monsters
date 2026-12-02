@@ -1,5 +1,6 @@
 import type { RoomSeed } from '../../shared/contracts';
 import { createRng, hashString } from '../../shared/random';
+import type { DoorLink, DoorSide } from './doors';
 
 export const DEFAULT_ROOM_WIDTH = 25;
 export const DEFAULT_ROOM_HEIGHT = 15;
@@ -9,13 +10,21 @@ export interface TilePoint {
   y: number;
 }
 
+export interface DoorPlacement {
+  roomId: string;
+  side: DoorSide;
+  x: number;
+  y: number;
+}
+
 export interface RoomLayout {
   width: number;
   height: number;
-  /** `#` is a wall, `.` is walkable floor. */
+  /** `#` is a wall, `.` is walkable floor, `D` is a door. */
   tiles: string[];
   playerSpawn: TilePoint;
   mobSpawns: TilePoint[];
+  doors: DoorPlacement[];
 }
 
 function floorGrid(width: number, height: number): string[][] {
@@ -43,7 +52,8 @@ export function generateRoomLayout(
   seed: string,
   room: RoomSeed,
   width = DEFAULT_ROOM_WIDTH,
-  height = DEFAULT_ROOM_HEIGHT
+  height = DEFAULT_ROOM_HEIGHT,
+  doorLinks: DoorLink[] = []
 ): RoomLayout {
   const rng = createRng(hashString(`${seed}:${room.id}`));
   const grid = floorGrid(width, height);
@@ -54,6 +64,36 @@ export function generateRoomLayout(
     const x = 4 + Math.floor(rng() * (width - 9));
     const y = 2 + Math.floor(rng() * (height - 4));
     if (distance({ x, y }, playerSpawn) > 3) grid[y][x] = '#';
+  }
+
+  const doors: DoorPlacement[] = [];
+  const midX = Math.floor(width / 2);
+  const midY = Math.floor(height / 2);
+
+  for (const link of doorLinks.slice(0, 4)) {
+    const position =
+      link.side === 'west'
+        ? { x: 0, y: midY }
+        : link.side === 'east'
+          ? { x: width - 1, y: midY }
+          : link.side === 'north'
+            ? { x: midX, y: 0 }
+            : { x: midX, y: height - 1 };
+
+    grid[position.y][position.x] = 'D';
+    doors.push({ roomId: link.roomId, side: link.side, ...position });
+
+    if (link.side === 'west' || link.side === 'east') {
+      const x = link.side === 'west' ? 1 : width - 2;
+      for (let y = midY - 1; y <= midY + 1; y += 1) {
+        if (grid[y]?.[x] === '#') grid[y][x] = '.';
+      }
+    } else {
+      const y = link.side === 'north' ? 1 : height - 2;
+      for (let x = midX - 1; x <= midX + 1; x += 1) {
+        if (grid[y]?.[x] === '#') grid[y][x] = '.';
+      }
+    }
   }
 
   const mobSpawns: TilePoint[] = [];
@@ -82,5 +122,22 @@ export function generateRoomLayout(
     tiles: grid.map((row) => row.join('')),
     playerSpawn,
     mobSpawns,
+    doors,
   };
+}
+
+/** Spawn just inside the door on `side`, or the default spawn when it is blocked. */
+export function doorSpawn(layout: RoomLayout, side: DoorSide): TilePoint {
+  const midX = Math.floor(layout.width / 2);
+  const midY = Math.floor(layout.height / 2);
+  const candidate =
+    side === 'west'
+      ? { x: 2, y: midY }
+      : side === 'east'
+        ? { x: layout.width - 3, y: midY }
+        : side === 'north'
+          ? { x: midX, y: 2 }
+          : { x: midX, y: layout.height - 3 };
+
+  return layout.tiles[candidate.y]?.[candidate.x] === '.' ? candidate : layout.playerSpawn;
 }

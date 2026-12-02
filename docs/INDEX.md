@@ -217,6 +217,7 @@ the version starts and are linked to the version epic.
 | 15 | `history/v0.2.0/15-feature-interactive-core.md` | `feature/0.2.0-interactive-core` | Merged |
 | 16 | `history/v0.2.0/16-fix-kaplay-default.md` | `fix/0.2.0-kaplay-default` | Merged |
 | 17 | `history/v0.2.0/17-fix-kaplay-singleton.md` | `fix/0.2.0-kaplay-singleton` | Merged |
+| 18 | `history/v0.2.0/18-feature-doors.md` | `feature/0.2.0-doors` | PR Open |
 
 ---
 
@@ -267,3 +268,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-01 | R15 started v0.2.0: Kaplay preview, deterministic dungeon seed and room layout, repository tree fetch with ETag cache, store `dungeonSeed`, and gotchas 998–999. |
 | 2026-12-01 | R16 made Kaplay the default engine, kept the v0.1 arena behind `?engine=legacy`, added canvas focus and an engine error overlay, and documented the dungeon controls in the README. |
 | 2026-12-01 | R17 fixed the blank dungeon in dev: Kaplay is now a `globalThis` singleton reused across StrictMode/HMR, `stop` switches to an idle scene, `camPos` moved to `setCamPos`, and a favicon was added. Gotcha 1000 recorded. |
+| 2026-12-01 | R18 completed T16: doors generated from the room graph, entry-side spawns, door transitions in the Kaplay scene, and tests for door sides and placement. |
