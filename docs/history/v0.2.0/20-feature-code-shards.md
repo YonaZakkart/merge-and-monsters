@@ -1,7 +1,7 @@
 # 20 — feature/0.2.0-code-shards
 
 **Branch**: `feature/0.2.0-code-shards`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/33
 **Owner**: Y
 **Version**: 0.2.0
