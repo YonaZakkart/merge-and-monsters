@@ -44,7 +44,19 @@ interface MobState {
   hp: number;
 }
 
-let game: Kaplay | null = null;
+interface EngineState {
+  game: Kaplay | null;
+  canvas: HTMLCanvasElement | null;
+  seed: DungeonSeed | null;
+}
+
+const globalScope = globalThis as unknown as { __mergeAndMonstersEngine?: EngineState };
+const engineState: EngineState = globalScope.__mergeAndMonstersEngine ?? {
+  game: null,
+  canvas: null,
+  seed: null,
+};
+globalScope.__mergeAndMonstersEngine = engineState;
 
 function floatingText(k: Kaplay, x: number, y: number, text: string, color: string): void {
   const label = k.add([k.text(text, { size: 12 }), k.pos(x, y), k.color(color)]);
@@ -195,7 +207,7 @@ function buildRoom(k: Kaplay, seed: DungeonSeed, roomIndex: number): void {
       roomHeight <= halfHeight * 2
         ? roomHeight / 2
         : Math.max(halfHeight, Math.min(roomHeight - halfHeight, positionOf(player).y));
-    k.camPos(cameraX, cameraY);
+    k.setCamPos(cameraX, cameraY);
   });
 
   k.onKeyPress('space', () => {
@@ -301,7 +313,13 @@ function buildRoom(k: Kaplay, seed: DungeonSeed, roomIndex: number): void {
 
 /** Start the Kaplay dungeon preview. Returns false when the engine cannot start. */
 export function startKaplayDungeon(canvas: HTMLCanvasElement, seed: DungeonSeed): boolean {
-  stopKaplayDungeon();
+  engineState.seed = seed;
+
+  if (engineState.game) {
+    if (engineState.canvas !== canvas) return false;
+    engineState.game.go('dungeon', 0);
+    return true;
+  }
 
   try {
     const k = kaplay({
@@ -314,19 +332,28 @@ export function startKaplayDungeon(canvas: HTMLCanvasElement, seed: DungeonSeed)
       debug: false,
       pixelDensity: 1,
     });
-    game = k;
-    k.scene('dungeon', (index = 0) => buildRoom(k, seed, index));
+
+    engineState.game = k;
+    engineState.canvas = canvas;
+    k.scene('idle', () => {});
+    k.scene('dungeon', (index = 0) => {
+      if (!engineState.seed) return;
+      buildRoom(k, engineState.seed, index);
+    });
     k.go('dungeon', 0);
     return true;
   } catch {
-    game = null;
+    engineState.game = null;
+    engineState.canvas = null;
     return false;
   }
 }
 
-/** Stop the Kaplay engine and release the canvas. */
+/**
+ * Stop dungeon updates without destroying the Kaplay singleton. Kaplay does not
+ * support safe re-initialization, so the engine stays alive and switches to an
+ * empty scene instead of calling quit().
+ */
 export function stopKaplayDungeon(): void {
-  if (!game) return;
-  game.quit();
-  game = null;
+  engineState.game?.go('idle');
 }
