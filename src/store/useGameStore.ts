@@ -38,6 +38,8 @@ export interface GameStoreActions {
   setMuted: (muted: boolean) => void;
   setAttacking: (attacking: boolean) => void;
   addCombatLogEntry: (entry: CombatLogEntry) => void;
+  damageHero: (damage: number, monsterName: string) => boolean;
+  awardLoot: (xp: number, gold: number, monsterName: string) => void;
   advanceMonsterQueue: () => void;
   drainCombatEvents: () => CombatEvent[];
   reset: () => void;
@@ -455,6 +457,43 @@ export const useGameStore = create<GameStoreState>()(
         set((state) => ({
           combatLog: [entry, ...state.combatLog].slice(0, MAX_LOG_ENTRIES),
         })),
+
+      damageHero: (damage, monsterName) => {
+        const state = get();
+        const hp = Math.max(0, state.hero.hp - damage);
+        const defeated = hp === 0;
+        const attackLog = createLogEntry('combat.monsterAttacks', {
+          monster: monsterName,
+          damage,
+        });
+        const logEntries = defeated
+          ? [createLogEntry('combat.heroDefeated', { hero: state.hero.name }), attackLog]
+          : [attackLog];
+
+        set({
+          hero: { ...state.hero, hp: defeated ? state.hero.maxHp : hp },
+          combatLog: [...logEntries, ...state.combatLog].slice(0, MAX_LOG_ENTRIES),
+        });
+        return defeated;
+      },
+
+      awardLoot: (xp, gold, monsterName) => {
+        const state = get();
+        const hero = awardXp(state.hero, xp);
+        const logEntries: CombatLogEntry[] = [
+          createLogEntry('combat.mobDefeated', { monster: monsterName, xp, gold }),
+        ];
+        if (hero.level > state.hero.level) {
+          logEntries.unshift(
+            createLogEntry('combat.levelUp', { hero: hero.name, level: hero.level })
+          );
+        }
+
+        set({
+          hero: { ...hero, gold: hero.gold + gold },
+          combatLog: [...logEntries, ...state.combatLog].slice(0, MAX_LOG_ENTRIES),
+        });
+      },
 
       advanceMonsterQueue: () => {
         const [nextMonster, ...rest] = get().monsterQueue;

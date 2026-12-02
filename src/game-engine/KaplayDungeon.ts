@@ -39,10 +39,15 @@ function setObjectWidth(object: KaplayObject, width: number): void {
   (object as unknown as { width: number }).width = width;
 }
 
+function setObjectOpacity(object: KaplayObject, opacity: number): void {
+  (object as unknown as { opacity: number }).opacity = opacity;
+}
+
 interface MobState {
   object: KaplayObject;
   blueprint: EnemyBlueprint;
   hp: number;
+  attackCooldown: number;
 }
 
 interface EngineState {
@@ -127,6 +132,7 @@ function buildRoom(
     k.rect(14, 18),
     k.pos(playerSpawn.x, playerSpawn.y),
     k.color('#4A90D9'),
+    k.opacity(1),
     k.area(),
     k.body(),
   ]);
@@ -142,7 +148,7 @@ function buildRoom(
       k.area(),
       k.body(),
     ]);
-    mobs.push({ object, blueprint, hp: blueprint.hp });
+    mobs.push({ object, blueprint, hp: blueprint.hp, attackCooldown: 0 });
   });
 
   let bossObject: KaplayObject | null = null;
@@ -190,8 +196,18 @@ function buildRoom(
   let facing = k.vec2(1, 0);
   let dashCooldown = 0;
   let transitionCooldown = 0.25;
+  let attackCooldown = 0;
+  let invulnerableTimer = 0;
+  let hitStop = 0;
 
   k.onUpdate(() => {
+    hitStop = Math.max(0, hitStop - k.dt());
+    dashCooldown = Math.max(0, dashCooldown - k.dt());
+    transitionCooldown = Math.max(0, transitionCooldown - k.dt());
+    attackCooldown = Math.max(0, attackCooldown - k.dt());
+    invulnerableTimer = Math.max(0, invulnerableTimer - k.dt());
+    setObjectOpacity(player, invulnerableTimer > 0 ? 0.45 : 1);
+
     const direction = k.vec2(
       Number(k.isKeyDown('right') || k.isKeyDown('d')) -
         Number(k.isKeyDown('left') || k.isKeyDown('a')),
@@ -199,37 +215,53 @@ function buildRoom(
         Number(k.isKeyDown('up') || k.isKeyDown('w'))
     );
 
-    if (direction.x !== 0 || direction.y !== 0) {
-      facing = direction.unit();
-      moveObjectByVec(player, direction.unit().scale(PLAYER_SPEED));
-    }
-
-    for (const mob of mobs) {
-      const dx = positionOf(player).x - positionOf(mob.object).x;
-      const dy = positionOf(player).y - positionOf(mob.object).y;
-      const distance = Math.hypot(dx, dy);
-      if (distance > 1) {
-        moveObjectByVec(mob.object, k.vec2(dx / distance, dy / distance).scale(MOB_SPEED));
+    if (hitStop === 0) {
+      if (direction.x !== 0 || direction.y !== 0) {
+        facing = direction.unit();
+        moveObjectByVec(player, direction.unit().scale(PLAYER_SPEED));
       }
-    }
 
-    dashCooldown = Math.max(0, dashCooldown - k.dt());
-    transitionCooldown = Math.max(0, transitionCooldown - k.dt());
+      for (const mob of mobs) {
+        const dx = positionOf(player).x - positionOf(mob.object).x;
+        const dy = positionOf(player).y - positionOf(mob.object).y;
+        const distance = Math.hypot(dx, dy);
 
-    if (transitionCooldown === 0) {
-      for (const door of layout.doors) {
-        const doorX = door.x * TILE + TILE / 2;
-        const doorY = door.y * TILE + TILE / 2;
-        const nearDoor =
-          Math.abs(positionOf(player).x - doorX) < TILE * 0.6 &&
-          Math.abs(positionOf(player).y - doorY) < TILE * 0.6;
+        if (distance > 28) {
+          moveObjectByVec(mob.object, k.vec2(dx / distance, dy / distance).scale(MOB_SPEED));
+        }
 
-        if (!nearDoor) continue;
-        const targetIndex = seed.rooms.findIndex((candidate) => candidate.id === door.roomId);
-        if (targetIndex < 0) continue;
-        transitionCooldown = 0.25;
-        k.go('dungeon', targetIndex, room.id);
-        break;
+        mob.attackCooldown = Math.max(0, mob.attackCooldown - k.dt());
+        if (distance <= 30 && mob.attackCooldown === 0 && invulnerableTimer === 0) {
+          const damage = Math.max(3, Math.min(25, Math.round(mob.blueprint.maxHp / 10)));
+          const defeated = readGameState().damageHero(damage, mob.blueprint.name);
+          floatingText(k, positionOf(player).x, positionOf(player).y - 16, `-${damage}`, '#C0392B');
+          k.shake(2);
+          hitStop = 0.05;
+          mob.attackCooldown = 1.2;
+
+          if (defeated) {
+            floatingText(k, positionOf(player).x, positionOf(player).y - 30, 'DEFEATED', '#C0392B');
+            k.go('dungeon', 0);
+            return;
+          }
+        }
+      }
+
+      if (transitionCooldown === 0) {
+        for (const door of layout.doors) {
+          const doorX = door.x * TILE + TILE / 2;
+          const doorY = door.y * TILE + TILE / 2;
+          const nearDoor =
+            Math.abs(positionOf(player).x - doorX) < TILE * 0.6 &&
+            Math.abs(positionOf(player).y - doorY) < TILE * 0.6;
+
+          if (!nearDoor) continue;
+          const targetIndex = seed.rooms.findIndex((candidate) => candidate.id === door.roomId);
+          if (targetIndex < 0) continue;
+          transitionCooldown = 0.25;
+          k.go('dungeon', targetIndex, room.id);
+          break;
+        }
       }
     }
 
@@ -249,8 +281,12 @@ function buildRoom(
   });
 
   k.onKeyPress('space', () => {
+    if (attackCooldown > 0 || hitStop > 0) return;
+    attackCooldown = 0.35;
+
     const hero = readGameState().hero;
-    const damage = ATTACK_DAMAGE + hero.level * 2;
+    const crit = Math.random() < 0.15;
+    const damage = (ATTACK_DAMAGE + hero.level * 2) * (crit ? 2 : 1);
     let hit = false;
 
     for (let index = mobs.length - 1; index >= 0; index -= 1) {
@@ -264,6 +300,7 @@ function buildRoom(
       if (distance > ATTACK_RANGE || !inArc) continue;
       mob.hp -= damage;
       hit = true;
+      hitStop = 0.05;
       floatingText(
         k,
         positionOf(mob.object).x,
@@ -271,16 +308,20 @@ function buildRoom(
         `-${damage}`,
         '#D4AF37'
       );
-      k.shake(2);
+      k.shake(crit ? 6 : 2);
 
       if (mob.hp <= 0) {
+        const mobX = positionOf(mob.object).x;
+        const mobY = positionOf(mob.object).y;
+        readGameState().awardLoot(mob.blueprint.xp, mob.blueprint.gold, mob.blueprint.name);
         k.destroy(mob.object);
         mobs.splice(index, 1);
+        floatingText(k, mobX, mobY - 26, 'DEFEATED', '#D4AF37');
         floatingText(
           k,
-          positionOf(mob.object).x,
-          positionOf(mob.object).y - 26,
-          'DEFEATED',
+          mobX,
+          mobY - 40,
+          `+${mob.blueprint.xp} XP +${mob.blueprint.gold} G`,
           '#D4AF37'
         );
         k.shake(5);
@@ -296,6 +337,7 @@ function buildRoom(
       if (distance <= ATTACK_RANGE + 20 && inArc) {
         bossHp = Math.max(0, bossHp - damage);
         hit = true;
+        hitStop = 0.05;
         floatingText(
           k,
           positionOf(bossObject).x,
@@ -303,7 +345,7 @@ function buildRoom(
           `-${damage}`,
           '#D4AF37'
         );
-        k.shake(4);
+        k.shake(crit ? 8 : 4);
         if (bossBar) setObjectWidth(bossBar, 220 * (bossHp / (boss?.maxHp ?? 1)));
 
         if (bossHp === 0) {
@@ -336,6 +378,7 @@ function buildRoom(
   k.onKeyPress('shift', () => {
     if (dashCooldown > 0) return;
     dashCooldown = DASH_COOLDOWN;
+    invulnerableTimer = 0.3;
     moveObjectByVec(player, facing.scale(DASH_DISTANCE));
     k.shake(1);
   });

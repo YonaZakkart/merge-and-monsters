@@ -328,6 +328,44 @@ describe('useGameStore', () => {
   });
 });
 
+describe('engine combat actions', () => {
+  it('damages the hero, logs the hit, and restores HP on defeat', () => {
+    store().launchSandbox();
+    const maxHp = store().hero.maxHp;
+
+    expect(store().damageHero(10, 'Commit Mob')).toBe(false);
+    expect(store().hero.hp).toBe(maxHp - 10);
+    expect(store().combatLog[0]?.messageKey).toBe('combat.monsterAttacks');
+
+    expect(store().damageHero(maxHp, 'Commit Mob')).toBe(true);
+    expect(store().hero.hp).toBe(maxHp);
+    expect(store().combatLog[0]?.messageKey).toBe('combat.heroDefeated');
+  });
+
+  it('awards XP and gold from a defeated mob', () => {
+    store().launchSandbox();
+    const before = store().hero;
+
+    store().awardLoot(50, 7, 'Commit Mob');
+    const after = store().hero;
+
+    expect(after.xp).toBe(before.xp + 50);
+    expect(after.gold).toBe(before.gold + 7);
+    expect(after.level).toBe(before.level);
+    expect(store().combatLog[0]?.messageKey).toBe('combat.mobDefeated');
+  });
+
+  it('logs a level up when loot crosses a threshold', () => {
+    store().launchSandbox();
+    const before = store().hero;
+
+    store().awardLoot(400, 0, 'Commit Mob');
+
+    expect(store().hero.level).toBeGreaterThan(before.level);
+    expect(store().combatLog[0]?.messageKey).toBe('combat.levelUp');
+  });
+});
+
 describe('xpThresholdForLevel', () => {
   it('matches the cumulative level thresholds', () => {
     expect(xpThresholdForLevel(1)).toBe(0);

@@ -23,6 +23,8 @@ function mob(index: number) {
     hp: 20,
     maxHp: 20,
     size: 8,
+    xp: 5,
+    gold: 1,
   };
 }
 
