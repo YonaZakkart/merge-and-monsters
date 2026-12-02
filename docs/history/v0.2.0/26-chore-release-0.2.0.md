@@ -1,8 +1,8 @@
 # 26 — chore/release-0.2.0
 
 **Branch**: `chore/release-0.2.0`
-**Status**: Ready for PR
-**PR**: pending
+**Status**: Merged
+**PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/46
 **Owner**: Y
 **Version**: 0.2.0
 **Date**: 2026-12-01
