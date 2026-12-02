@@ -1,7 +1,7 @@
 # 18 — feature/0.2.0-doors
 
 **Branch**: `feature/0.2.0-doors`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/29
 **Owner**: Y
 **Version**: 0.2.0
