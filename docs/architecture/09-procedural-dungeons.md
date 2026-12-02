@@ -138,6 +138,19 @@ Layout generation:
 
 ---
 
+### Door Sides
+
+- A room with one connection points its door toward the target: east for a later room, west for an
+  earlier one.
+- A room with several connections assigns west, east, north, and south in connection order.
+- Entering a door loads the target room and spawns the player just inside the target's matching door.
+- Door tiles replace the border wall, so the player can walk through the gap.
+- The layout clears a 3-tile opening inside each door so pillars cannot block it.
+
+The mapping lives in `src/game-engine/generation/doors.ts`.
+
+---
+
 ## 7. Difficulty
 
 ```text
