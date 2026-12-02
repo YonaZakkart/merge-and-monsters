@@ -216,6 +216,7 @@ the version starts and are linked to the version epic.
 | 14 | `history/v0.2.0/14-docs-roadmap-v1.md` | `docs/0.2.0-roadmap-v1.0` | Merged |
 | 15 | `history/v0.2.0/15-feature-interactive-core.md` | `feature/0.2.0-interactive-core` | Merged |
 | 16 | `history/v0.2.0/16-fix-kaplay-default.md` | `fix/0.2.0-kaplay-default` | Merged |
+| 17 | `history/v0.2.0/17-fix-kaplay-singleton.md` | `fix/0.2.0-kaplay-singleton` | Ready for PR |
 
 ---
 
@@ -239,6 +240,7 @@ the version starts and are linked to the version epic.
 |-----|------|------|--------|
 | 998 | `gotchas/v0.2.0/998-trap-kaplay-canvas-context.md` | trap | Resolved |
 | 999 | `gotchas/v0.2.0/999-trap-kaplay-styled-text-brackets.md` | trap | Resolved |
+| 1000 | `gotchas/v0.2.0/1000-trap-kaplay-singleton.md` | trap | Resolved |
 
 ---
 
@@ -264,3 +266,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-01 | v0.2.0 -> v1.0.0 roadmap defined: one folder per version, target architecture (Kaplay, client/server monorepo, Hono, Prisma, PostgreSQL, Render/Neon), ADRs 07–13, issues and labels process, six epic issues (#14–#19), and the `dev` integration branch. |
 | 2026-12-01 | R15 started v0.2.0: Kaplay preview, deterministic dungeon seed and room layout, repository tree fetch with ETag cache, store `dungeonSeed`, and gotchas 998–999. |
 | 2026-12-01 | R16 made Kaplay the default engine, kept the v0.1 arena behind `?engine=legacy`, added canvas focus and an engine error overlay, and documented the dungeon controls in the README. |
+| 2026-12-01 | R17 fixed the blank dungeon in dev: Kaplay is now a `globalThis` singleton reused across StrictMode/HMR, `stop` switches to an idle scene, `camPos` moved to `setCamPos`, and a favicon was added. Gotcha 1000 recorded. |
