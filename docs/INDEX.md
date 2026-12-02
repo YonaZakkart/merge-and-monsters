@@ -219,7 +219,7 @@ the version starts and are linked to the version epic.
 | 17 | `history/v0.2.0/17-fix-kaplay-singleton.md` | `fix/0.2.0-kaplay-singleton` | Merged |
 | 18 | `history/v0.2.0/18-feature-doors.md` | `feature/0.2.0-doors` | Merged |
 | 19 | `history/v0.2.0/19-feature-combat-core.md` | `feature/0.2.0-combat-core` | Merged |
-| 20 | `history/v0.2.0/20-feature-code-shards.md` | `feature/0.2.0-code-shards` | PR Open |
+| 20 | `history/v0.2.0/20-feature-code-shards.md` | `feature/0.2.0-code-shards` | Merged |
 
 ---
 
