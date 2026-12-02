@@ -1,7 +1,7 @@
 # 17 — fix/0.2.0-kaplay-singleton
 
 **Branch**: `fix/0.2.0-kaplay-singleton`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/27
 **Owner**: Y
 **Version**: 0.2.0
