@@ -219,6 +219,7 @@ the version starts and are linked to the version epic.
 | 17 | `history/v0.2.0/17-fix-kaplay-singleton.md` | `fix/0.2.0-kaplay-singleton` | Merged |
 | 18 | `history/v0.2.0/18-feature-doors.md` | `feature/0.2.0-doors` | Merged |
 | 19 | `history/v0.2.0/19-feature-combat-core.md` | `feature/0.2.0-combat-core` | Merged |
+| 20 | `history/v0.2.0/20-feature-code-shards.md` | `feature/0.2.0-code-shards` | Ready for PR |
 
 ---
 
@@ -272,3 +273,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-01 | R17 fixed the blank dungeon in dev: Kaplay is now a `globalThis` singleton reused across StrictMode/HMR, `stop` switches to an idle scene, `camPos` moved to `setCamPos`, and a favicon was added. Gotcha 1000 recorded. |
 | 2026-12-01 | R18 completed T16: doors generated from the room graph, entry-side spawns, door transitions in the Kaplay scene, and tests for door sides and placement. |
 | 2026-12-01 | R19 completed T17: mob melee, 50 ms hit-stop, 300 ms dash i-frames, 15% crits, attack cooldown, store `damageHero`/`awardLoot`, mob XP/gold, and gotcha 1001. |
+| 2026-12-01 | R20 completed T18: Code Shards in `HeroState`, mob blueprints, loot, persistence, HUD, and locales; rooms guarantee at least two mobs. |

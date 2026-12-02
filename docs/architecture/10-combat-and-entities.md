@@ -84,7 +84,7 @@ Values are pure functions in `systems/combat.ts` and covered by unit tests.
 - Spawn in packs of 2–5 per room.
 - Size and HP scale with `additions + deletions`.
 - Behavior: chase until 30 px, then melee every 1.2 s for 3–25 damage; dashing through avoids the hit.
-- Drop XP and gold on defeat; Code Shards are wired in T18/T20.
+- Drop XP, gold, and Code Shards on defeat; shards scale with diff size and are capped at 10.
 - Commit messages with `Co-authored-by` produce ally blueprints instead of extra mobs (v0.4).
 - Elite variants appear in `tests` and `ci` rooms.
 
@@ -161,7 +161,7 @@ Skills are dispatched through the same action map as keyboard, gamepad, and touc
 | `combat.damage` | source, target, amount, crit | update HP, log entry |
 | `combat.defeat` | target, sourceUrl, loot | award loot, Bestiary entry |
 | `combat.damageHero` | monster, damage, defeated | `damageHero` reduces HP, logs the hit, restores HP on defeat |
-| `combat.loot` | monster, xp, gold | `awardLoot` adds XP and gold, logs the defeat and any level up |
+| `combat.loot` | monster, xp, gold, shards | `awardLoot` adds XP, gold, and Code Shards, logs the defeat and any level up |
 | `combat.levelUp` | level | HUD update, SFX |
 | `room.enter` | roomId, biome | minimap update |
 | `room.clear` | roomId | unlock doors, save checkpoint |
