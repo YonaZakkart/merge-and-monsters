@@ -1,7 +1,7 @@
 # 22 — feature/0.2.0-minimap
 
 **Branch**: `feature/0.2.0-minimap`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/37
 **Owner**: Y
 **Version**: 0.2.0
