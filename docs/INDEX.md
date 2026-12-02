@@ -2,8 +2,8 @@
 
 **Project**: Merge & Monsters
 **Last updated**: 2026-12-01
-**Stable version**: `0.1.0` (released)
-**In development**: `0.2.0` (planned)
+**Stable version**: `0.2.0` (released)
+**In development**: `0.3.0` (planned)
 **Branches**: `main` (released versions) and `dev` (integration)
 
 > Entry point for agents: `.kiro/steering/agents.md`. Work conventions: `.kiro/steering/conventions.md`.
@@ -132,7 +132,7 @@ tracking.
 | Version | Theme | Status | Epic |
 |---------|-------|--------|------|
 | 0.1.0 | Base prototype | Released | — |
-| 0.2.0 | Interactive core and procedural rooms | Planned | [#14](https://github.com/YonaZakkart/merge-and-monsters/issues/14) |
+| 0.2.0 | Interactive core and procedural rooms | Released | [#14](https://github.com/YonaZakkart/merge-and-monsters/issues/14) |
 | 0.3.0 | Full telemetry, PRs, OAuth, deployment | Planned | [#15](https://github.com/YonaZakkart/merge-and-monsters/issues/15) |
 | 0.4.0 | RPG progression, Git skills, inventory | Planned | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
 | 0.6.0 | Multi-repo persistence, bestiary, audio | Planned | [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17) |
@@ -225,6 +225,7 @@ the version starts and are linked to the version epic.
 | 23 | `history/v0.2.0/23-feature-sandbox-integration.md` | `feature/0.2.0-sandbox-integration` | Merged |
 | 24 | `history/v0.2.0/24-feature-performance.md` | `feature/0.2.0-performance` | Merged |
 | 25 | `history/v0.2.0/25-fix-leave-sandbox.md` | `fix/0.2.0-leave-sandbox` | Merged |
+| 26 | `history/v0.2.0/26-chore-release-0.2.0.md` | `chore/release-0.2.0` | Merged |
 
 ---
 
@@ -285,3 +286,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-01 | R23 completed T21: `damageActiveMonster`, store-driven boss HP, next-issue rebuild, event draining, sandbox button re-enable, and gotcha 1002. |
 | 2026-12-01 | R24 completed T22: stress mode, FPS counter, merged wall runs, single floor rectangle, Kaplay chunk split, 60 FPS with 30 mobs, and 164 tests. |
 | 2026-12-01 | R25 fixed issue #43: `disconnect`, Change repository header button, locale strings, and tests. |
+| 2026-12-01 | R26 released `0.2.0`: version bump, public README and docs updated, final regression, tag `v0.2.0`, and GitHub Release. |
