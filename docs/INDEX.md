@@ -222,7 +222,7 @@ the version starts and are linked to the version epic.
 | 20 | `history/v0.2.0/20-feature-code-shards.md` | `feature/0.2.0-code-shards` | Merged |
 | 21 | `history/v0.2.0/21-feature-boss-patterns.md` | `feature/0.2.0-boss-patterns` | Merged |
 | 22 | `history/v0.2.0/22-feature-minimap.md` | `feature/0.2.0-minimap` | Merged |
-| 23 | `history/v0.2.0/23-feature-sandbox-integration.md` | `feature/0.2.0-sandbox-integration` | Ready for PR |
+| 23 | `history/v0.2.0/23-feature-sandbox-integration.md` | `feature/0.2.0-sandbox-integration` | PR Open |
 
 ---
 
