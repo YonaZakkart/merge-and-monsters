@@ -367,6 +367,25 @@ describe('engine combat actions', () => {
   });
 });
 
+describe('room tracking', () => {
+  it('starts at the first room and records visited rooms once', () => {
+    store().launchSandbox();
+    const seed = store().dungeonSeed;
+    const firstRoom = seed?.rooms[0]?.id;
+
+    expect(firstRoom).toBeDefined();
+    expect(store().currentRoomId).toBe(firstRoom);
+    expect(store().visitedRoomIds).toEqual([firstRoom]);
+
+    store().enterRoom('room-1');
+    expect(store().currentRoomId).toBe('room-1');
+    expect(store().visitedRoomIds).toContain('room-1');
+
+    store().enterRoom('room-1');
+    expect(store().visitedRoomIds.filter((id) => id === 'room-1')).toHaveLength(1);
+  });
+});
+
 describe('xpThresholdForLevel', () => {
   it('matches the cumulative level thresholds', () => {
     expect(xpThresholdForLevel(1)).toBe(0);

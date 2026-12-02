@@ -26,7 +26,9 @@
     "weapon": "Weapon",
     "mute": "Mute",
     "unmute": "Unmute",
-    "shards": "Code Shards"
+    "shards": "Code Shards",
+    "minimap": "Minimap",
+    "minimapLabel": "Dungeon minimap"
   },
   "combat": {
     "heroAttacks": "{{hero}} attacks {{monster}} for {{damage}} damage.",

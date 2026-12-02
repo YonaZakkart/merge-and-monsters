@@ -26,7 +26,9 @@
     "weapon": "Arma",
     "mute": "Silenciar",
     "unmute": "Activar sonido",
-    "shards": "Fragmentos de código"
+    "shards": "Fragmentos de código",
+    "minimap": "Minimapa",
+    "minimapLabel": "Minimapa de la mazmorra"
   },
   "combat": {
     "heroAttacks": "{{hero}} ataca a {{monster}} causando {{damage}} de daño.",

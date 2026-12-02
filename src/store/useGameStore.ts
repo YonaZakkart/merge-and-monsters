@@ -40,6 +40,7 @@ export interface GameStoreActions {
   addCombatLogEntry: (entry: CombatLogEntry) => void;
   damageHero: (damage: number, monsterName: string) => boolean;
   awardLoot: (xp: number, gold: number, shards: number, monsterName: string) => void;
+  enterRoom: (roomId: string) => void;
   advanceMonsterQueue: () => void;
   drainCombatEvents: () => CombatEvent[];
   reset: () => void;
@@ -49,6 +50,8 @@ export interface GameStoreState extends GameStore, GameStoreActions {
   pendingEvents: CombatEvent[];
   /** Deterministic dungeon generated from the connected repository. Transient, never persisted. */
   dungeonSeed: DungeonSeed | null;
+  currentRoomId: string | null;
+  visitedRoomIds: string[];
   /** True while the engine is playing a hero attack animation. Transient, never persisted. */
   attacking: boolean;
 }
@@ -75,6 +78,13 @@ const INITIAL_HERO: HeroState = {
 
 type GameStoreData = Omit<GameStoreState, keyof GameStoreActions>;
 
+function initialRoomState(
+  seed: DungeonSeed
+): Pick<GameStoreState, 'currentRoomId' | 'visitedRoomIds'> {
+  const first = seed.rooms[0]?.id ?? null;
+  return { currentRoomId: first, visitedRoomIds: first ? [first] : [] };
+}
+
 function initialData(): GameStoreData {
   return {
     repoSlug: null,
@@ -88,6 +98,8 @@ function initialData(): GameStoreData {
     processedIds: new Set<string>(),
     pendingEvents: [],
     dungeonSeed: null,
+    currentRoomId: null,
+    visitedRoomIds: [],
     attacking: false,
   };
 }
@@ -337,6 +349,7 @@ export const useGameStore = create<GameStoreState>()(
           monsterQueue: mapped.monsterQueue,
           processedIds: mapped.processedIds,
           dungeonSeed: mapped.dungeonSeed,
+          ...initialRoomState(mapped.dungeonSeed),
           pendingEvents: [...state.pendingEvents, ...mapped.events],
           combatLog: [...mapped.logEntries, ...state.combatLog].slice(0, MAX_LOG_ENTRIES),
         }));
@@ -356,6 +369,7 @@ export const useGameStore = create<GameStoreState>()(
           monsterQueue: mapped.monsterQueue,
           processedIds: mapped.processedIds,
           dungeonSeed: mapped.dungeonSeed,
+          ...initialRoomState(mapped.dungeonSeed),
           pendingEvents: [...state.pendingEvents, ...mapped.events],
           combatLog: [...mapped.logEntries, ...state.combatLog].slice(0, MAX_LOG_ENTRIES),
         }));
@@ -478,6 +492,14 @@ export const useGameStore = create<GameStoreState>()(
         return defeated;
       },
 
+      enterRoom: (roomId) =>
+        set((state) => ({
+          currentRoomId: roomId,
+          visitedRoomIds: state.visitedRoomIds.includes(roomId)
+            ? state.visitedRoomIds
+            : [...state.visitedRoomIds, roomId],
+        })),
+
       awardLoot: (xp, gold, shards, monsterName) => {
         const state = get();
         const hero = awardXp(state.hero, xp);
@@ -549,7 +571,12 @@ export const useGameStore = create<GameStoreState>()(
           commits: sandbox.commits,
           openIssues: sandbox.openIssues,
         });
-        return { ...merged, ...combatState(queue), dungeonSeed };
+        return {
+          ...merged,
+          ...combatState(queue),
+          dungeonSeed,
+          ...initialRoomState(dungeonSeed),
+        };
       },
     }
   )

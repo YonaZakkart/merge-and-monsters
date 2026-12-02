@@ -1,7 +1,7 @@
 # HUD and UI
 
-**Last updated**: 2026-11-23
-**Version**: 0.1.0
+**Last updated**: 2026-12-01
+**Version**: 0.2.0
 
 ---
 
@@ -30,9 +30,9 @@
 
 The `RepoConnectModal` is a full-screen overlay shown before connection. Once connected or in sandbox mode, it closes and the game layout appears.
 
-The layout is a single column below the `lg` breakpoint (HUD, canvas, controls, log) and a two-column
-row above it (HUD on the left, canvas and panels on the right). The canvas keeps a 16:9 box at every
-width.
+The layout is a single column below the `lg` breakpoint (HUD, minimap, canvas, controls, log) and a
+two-column row above it (HUD and minimap on the left, canvas and panels on the right). The canvas
+keeps a 16:9 box at every width.
 
 ---
 
@@ -53,10 +53,18 @@ width.
 ### HeroHud
 
 - Reads `store.hero` via hook
-- Displays name, HP bar (gold fill), XP bar (blue fill), level, weapon class, gold
+- Displays name, HP bar (gold fill), XP bar (blue fill), level, weapon class, gold, and Code Shards
 - HP fill is `hp / maxHp`; XP fill is `(xp - xpThresholdForLevel(level)) / (xpThresholdForLevel(level + 1) - xpThresholdForLevel(level))`
 - Contains the mute toggle button (calls `store.setMuted` and plays `uiClick`)
 - Does not write to the store except via the mute action
+
+### Minimap (v0.2)
+
+- Reads `store.dungeonSeed`, `store.currentRoomId`, and `store.visitedRoomIds`
+- Renders the room graph as a compact snake SVG: two columns, alternating direction per row
+- Current room: bright gold with a ring; visited rooms: gold; boss room: red; unvisited: dark gray
+- Each node exposes the room path, biome, boss flag, and current flag through an SVG `<title>`
+- Updates only when the engine enters a room, never per frame
 
 ### CombatLog
 
