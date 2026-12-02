@@ -137,6 +137,8 @@ Rules:
 - Defeat awards gold, a guaranteed item, and a Bestiary entry; the current build leaves a gold chest.
 - The boss room has no pillars so the patterns have room to resolve.
 - The boss bar appears only when the boss room door opens.
+- Boss HP comes from `store.activeMonster`; player hits and sandbox actions share it. If the active
+  issue changes, the boss room rebuilds with the next issue.
 
 ---
 
@@ -170,6 +172,7 @@ Skills are dispatched through the same action map as keyboard, gamepad, and touc
 | `combat.defeat` | target, sourceUrl, loot | award loot, Bestiary entry |
 | `combat.damageHero` | monster, damage, defeated | `damageHero` reduces HP, logs the hit, restores HP on defeat |
 | `combat.loot` | monster, xp, gold, shards | `awardLoot` adds XP, gold, and Code Shards, logs the defeat and any level up |
+| `combat.damageActiveMonster` | damage | `damageActiveMonster` updates boss HP and advances the issue queue on defeat |
 | `combat.levelUp` | level | HUD update, SFX |
 | `room.enter` | roomId, biome | minimap update |
 | `room.clear` | roomId | unlock doors, save checkpoint |

@@ -99,7 +99,7 @@ Task numbers are global and continue after T13.
 | T18 | Completed | Commit mobs spawn in groups of at least two per room, scale with diff size, chase, melee for 3–25 damage, and drop XP, gold, and Code Shards. |
 | T19 | Completed | Issue bosses alternate a telegraphed charge lane and acid pools, switch to phase 2 at 50% HP with faster attacks and wider patterns, become briefly immune during the transition, and drop a treasure chest on defeat. |
 | T20 | Completed | HUD health, Code Shards, and the boss bar are wired. The minimap renders the room graph as a compact snake with visited, current, and boss states, updating only on room entry. |
-| T21 | Pending | Sandbox and adapter integration still uses the legacy store combat loop. |
+| T21 | Completed | Sandbox controls drive the live dungeon: commit and PR actions damage the active boss and show floating events; issue close advances to the next issue boss. Boss HP uses the store `activeMonster` as the source of truth. |
 | T22 | Pending | Performance and regression suite for the new loop. |
 
 The interactive dungeon is the default experience from this increment. The v0.1 arena is still

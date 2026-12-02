@@ -28,11 +28,12 @@ they accumulate.
 
 ## Solution
 
-- Engine-driven actions (`damageHero`, `awardLoot`) update the hero and combat log directly and do
-  not append to `pendingEvents`; the Kaplay scene already draws the feedback.
-- `notifyBossDefeated` drains the queue after `simulateIssueClose`, because the legacy loop is not
-  running in Kaplay mode.
-- Any future engine action that reuses a legacy action must drain the queue in the bridge.
+- Engine-driven actions (`damageHero`, `awardLoot`, `damageActiveMonster`) update the hero and
+  combat log directly and do not append to `pendingEvents`; the Kaplay scene already draws the
+  feedback.
+- The Kaplay scene drains `pendingEvents` every frame and turns them into floating text, so sandbox
+  actions that reuse legacy events are visualized and the queue cannot grow.
+- The legacy arena continues to drain its own events.
 
 ---
 
@@ -46,7 +47,6 @@ they accumulate.
 
 ## References
 
-- `src/game-engine/bridge.ts`
 - `src/game-engine/KaplayDungeon.ts`
 - `src/store/useGameStore.ts`
 - `docs/history/v0.2.0/19-feature-combat-core.md`
