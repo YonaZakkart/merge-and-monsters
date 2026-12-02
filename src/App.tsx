@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CombatLog } from './components/CombatLog';
 import { HeroHud } from './components/HeroHud';
@@ -8,14 +8,16 @@ import { GameLoop } from './engine/GameLoop';
 import { startKaplayDungeon, stopKaplayDungeon } from './game-engine/KaplayDungeon';
 import { useGameStore } from './store/useGameStore';
 
-const USE_KAPLAY_ENGINE =
-  typeof window !== 'undefined' &&
-  new URLSearchParams(window.location.search).get('engine') === 'kaplay';
+function isLegacyEngine(): boolean {
+  return new URLSearchParams(window.location.search).get('engine') === 'legacy';
+}
 
 function App() {
   const { t } = useTranslation();
   const connected = useGameStore((state) => state.connected);
   const dungeonSeed = useGameStore((state) => state.dungeonSeed);
+  const legacyEngine = isLegacyEngine();
+  const [engineError, setEngineError] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -32,17 +34,19 @@ function App() {
       GameLoop.render();
     };
 
-    if (USE_KAPLAY_ENGINE) {
+    if (!legacyEngine) {
       if (!dungeonSeed) return;
       const rect = container.getBoundingClientRect();
       canvas.width = Math.max(1, Math.round(rect.width));
       canvas.height = Math.max(1, Math.round(rect.height));
-      if (startKaplayDungeon(canvas, dungeonSeed)) {
-        return () => stopKaplayDungeon();
-      }
-      return;
+      const started = startKaplayDungeon(canvas, dungeonSeed);
+      setEngineError(!started);
+      if (!started) return;
+      canvas.focus();
+      return () => stopKaplayDungeon();
     }
 
+    setEngineError(false);
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(container);
@@ -53,7 +57,7 @@ function App() {
       observer.disconnect();
       GameLoop.stop();
     };
-  }, [dungeonSeed]);
+  }, [dungeonSeed, legacyEngine]);
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
@@ -75,8 +79,17 @@ function App() {
               ref={canvasRef}
               role="img"
               aria-label={t('app.canvasLabel')}
-              className="block h-full w-full"
+              tabIndex={0}
+              className="block h-full w-full focus:outline-none"
             />
+            {engineError ? (
+              <p
+                role="alert"
+                className="absolute inset-0 flex items-center justify-center bg-bg/90 p-4 text-center text-sm text-danger"
+              >
+                {t('app.engineError')}
+              </p>
+            ) : null}
           </div>
           <SandboxControls />
           <CombatLog />
