@@ -69,6 +69,13 @@ through a telegraph avoids the hit. Defeating the boss closes the issue and leav
 
 ![Issue boss in phase 2](docs/screenshots/06-boss.png)
 
+### Minimap
+
+The left panel maps the dungeon as a snake. Gold rooms are visited, the bright ring is the current
+room, the red node is the boss, and dark nodes are unexplored.
+
+![Dungeon minimap](docs/screenshots/07-minimap.png)
+
 ### Hero Progression
 
 - Commits award XP based on diff size: `floor(25 * ln(1 + lines_changed)) + 50 * merged_prs`

@@ -98,7 +98,7 @@ Task numbers are global and continue after T13.
 | T17 | Completed | Attack arc with a 0.35 s cooldown, 15% crits, 50 ms hit-stop, 300 ms dash i-frames with a translucent flash, floating damage text, and screen shake. Damage and loot flow to the store through `damageHero` and `awardLoot`. |
 | T18 | Completed | Commit mobs spawn in groups of at least two per room, scale with diff size, chase, melee for 3–25 damage, and drop XP, gold, and Code Shards. |
 | T19 | Completed | Issue bosses alternate a telegraphed charge lane and acid pools, switch to phase 2 at 50% HP with faster attacks and wider patterns, become briefly immune during the transition, and drop a treasure chest on defeat. |
-| T20 | In Progress | HUD health, Code Shards, and the boss bar are wired. The minimap is pending. |
+| T20 | Completed | HUD health, Code Shards, and the boss bar are wired. The minimap renders the room graph as a compact snake with visited, current, and boss states, updating only on room entry. |
 | T21 | Pending | Sandbox and adapter integration still uses the legacy store combat loop. |
 | T22 | Pending | Performance and regression suite for the new loop. |
 
