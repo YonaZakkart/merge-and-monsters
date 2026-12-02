@@ -39,7 +39,7 @@ export interface GameStoreActions {
   setAttacking: (attacking: boolean) => void;
   addCombatLogEntry: (entry: CombatLogEntry) => void;
   damageHero: (damage: number, monsterName: string) => boolean;
-  awardLoot: (xp: number, gold: number, monsterName: string) => void;
+  awardLoot: (xp: number, gold: number, shards: number, monsterName: string) => void;
   advanceMonsterQueue: () => void;
   drainCombatEvents: () => CombatEvent[];
   reset: () => void;
@@ -69,6 +69,7 @@ const INITIAL_HERO: HeroState = {
   hp: 100,
   maxHp: 100,
   gold: 0,
+  shards: 0,
   weaponClass: 'adventurerFist',
 };
 
@@ -477,11 +478,11 @@ export const useGameStore = create<GameStoreState>()(
         return defeated;
       },
 
-      awardLoot: (xp, gold, monsterName) => {
+      awardLoot: (xp, gold, shards, monsterName) => {
         const state = get();
         const hero = awardXp(state.hero, xp);
         const logEntries: CombatLogEntry[] = [
-          createLogEntry('combat.mobDefeated', { monster: monsterName, xp, gold }),
+          createLogEntry('combat.mobDefeated', { monster: monsterName, xp, gold, shards }),
         ];
         if (hero.level > state.hero.level) {
           logEntries.unshift(
@@ -490,7 +491,7 @@ export const useGameStore = create<GameStoreState>()(
         }
 
         set({
-          hero: { ...hero, gold: hero.gold + gold },
+          hero: { ...hero, gold: hero.gold + gold, shards: hero.shards + shards },
           combatLog: [...logEntries, ...state.combatLog].slice(0, MAX_LOG_ENTRIES),
         });
       },
@@ -529,7 +530,12 @@ export const useGameStore = create<GameStoreState>()(
       merge: (persisted, current) => {
         const saved = persisted as Partial<PersistedGameState> | undefined;
         const processedIds = new Set(saved?.processedIds ?? []);
-        const merged = { ...current, ...saved, processedIds };
+        const merged = {
+          ...current,
+          ...saved,
+          processedIds,
+          hero: { ...current.hero, ...saved?.hero, shards: saved?.hero?.shards ?? 0 },
+        };
 
         if (!merged.connected) return merged;
         if (!merged.sandboxMode) return { ...merged, connected: false, dungeonSeed: null };

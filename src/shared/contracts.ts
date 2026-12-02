@@ -28,6 +28,7 @@ export interface EnemyBlueprint {
   size: number;
   xp: number;
   gold: number;
+  shards: number;
   sourceUrl?: string;
 }
 

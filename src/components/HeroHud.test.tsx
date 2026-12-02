@@ -14,6 +14,7 @@ const HERO: HeroState = {
   hp: 50,
   maxHp: 200,
   gold: 12,
+  shards: 3,
   weaponClass: 'strictBlade',
 };
 
@@ -32,6 +33,7 @@ describe('HeroHud', () => {
     expect(screen.getByText('2')).toBeDefined();
     expect(screen.getByText('Strict Blade')).toBeDefined();
     expect(screen.getByText('12')).toBeDefined();
+    expect(screen.getByText('3')).toBeDefined();
     expect(screen.getByText('50/200')).toBeDefined();
     expect(screen.getByText('150 XP')).toBeDefined();
   });

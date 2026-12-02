@@ -73,6 +73,7 @@ function commitMob(commit: RawCommit, repo: string, suffix = ''): EnemyBlueprint
     size: 8 + Math.min(12, Math.floor(Math.log2(1 + changes))),
     xp: Math.max(5, Math.floor(25 * Math.log(1 + changes))),
     gold: Math.max(1, Math.min(20, 1 + Math.floor(changes / 100))),
+    shards: Math.max(1, Math.min(10, Math.floor(changes / 100))),
     sourceUrl: `https://github.com/${repo}/commit/${commit.sha}`,
   };
 }
@@ -87,6 +88,7 @@ function genericMob(roomId: string, index: number): EnemyBlueprint {
     size: 8,
     xp: 5,
     gold: 1,
+    shards: 1,
   };
 }
 
@@ -113,7 +115,9 @@ function distributeMobs(rooms: RoomSeed[], commits: RawCommit[], repo: string): 
   });
 
   for (const room of hosts) {
-    if (room.mobs.length === 0) room.mobs.push(genericMob(room.id, 0));
+    while (room.mobs.length < 2 && room.mobs.length < MAX_MOBS_PER_ROOM) {
+      room.mobs.push(genericMob(room.id, room.mobs.length));
+    }
   }
 }
 

@@ -25,7 +25,8 @@
     "gold": "Oro",
     "weapon": "Arma",
     "mute": "Silenciar",
-    "unmute": "Activar sonido"
+    "unmute": "Activar sonido",
+    "shards": "Fragmentos de código"
   },
   "combat": {
     "heroAttacks": "{{hero}} ataca a {{monster}} causando {{damage}} de daño.",
@@ -38,7 +39,7 @@
     "trainingDummy": "No hay issues abiertos. Dummy de entrenamiento aparecido.",
     "title": "Registro de combate",
     "empty": "Sin eventos todavía.",
-    "mobDefeated": "{{monster}} derrotado. +{{xp}} XP, +{{gold}} oro.",
+    "mobDefeated": "{{monster}} derrotado. +{{xp}} XP, +{{gold}} oro, +{{shards}} fragmentos.",
     "heroDefeated": "{{hero}} ha caído. La mazmorra se reinicia."
   },
   "sandbox": {
