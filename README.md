@@ -54,8 +54,11 @@ The interactive dungeon is the default engine from v0.2. The v0.1 arena remains 
 | Walk into a door | Move to the connected room |
 | **Mute** / **Unmute** button | Toggle all synthesized SFX |
 
-Enter the dungeon by connecting a repository or by launching the sandbox. The canvas must have focus
-for keyboard input; click it if the controls stop responding.
+Commit mobs chase and strike back. Dashing grants brief invulnerability, and defeating a mob awards
+XP and gold. Enter the dungeon by connecting a repository or by launching the sandbox. The canvas
+must have focus for keyboard input; click it if the controls stop responding.
+
+![Combat against a commit mob](docs/screenshots/05-combat.png)
 
 ### Hero Progression
 

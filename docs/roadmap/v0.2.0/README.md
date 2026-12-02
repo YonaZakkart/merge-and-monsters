@@ -95,8 +95,8 @@ Task numbers are global and continue after T13.
 | T14 | Completed | Kaplay is the default engine and mounts in the existing canvas; it reads the store without per-frame React renders. The v0.1 arena remains behind `?engine=legacy`. |
 | T15 | Completed | Deterministic `DungeonSeed`, repository tree fetch and ETag cache, sandbox tree, room graph, and room layout generator with tests. |
 | T16 | Completed | 8-direction movement, wall collisions, clamped camera, and room transitions through the generated door graph. Each connection gets a wall door; entering it loads the connected room and spawns the player at the matching door. |
-| T17 | In Progress | Attack arc, dash, floating damage text, and screen shake work in the preview. Hit-stop, i-frames, and store damage events are pending. |
-| T18 | In Progress | Commit mobs spawn per room, scale with diff size, chase the player, and can be defeated. XP, gold, and Code Shard rewards are pending. |
+| T17 | Completed | Attack arc with a 0.35 s cooldown, 15% crits, 50 ms hit-stop, 300 ms dash i-frames with a translucent flash, floating damage text, and screen shake. Damage and loot flow to the store through `damageHero` and `awardLoot`. |
+| T18 | In Progress | Commit mobs spawn per room, scale with diff size, chase, melee for 3–25 damage, and drop XP and gold. Code Shards and their HUD counter are pending. |
 | T19 | In Progress | The boss room renders the issue boss and its HP bar and can be damaged. Telegraphed patterns and phases are pending. |
 | T20 | Pending | HUD health, Code Shards, and minimap are not wired to the engine yet. |
 | T21 | Pending | Sandbox and adapter integration still uses the legacy store combat loop. |

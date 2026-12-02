@@ -71,6 +71,8 @@ function commitMob(commit: RawCommit, repo: string, suffix = ''): EnemyBlueprint
     hp,
     maxHp: hp,
     size: 8 + Math.min(12, Math.floor(Math.log2(1 + changes))),
+    xp: Math.max(5, Math.floor(25 * Math.log(1 + changes))),
+    gold: Math.max(1, Math.min(20, 1 + Math.floor(changes / 100))),
     sourceUrl: `https://github.com/${repo}/commit/${commit.sha}`,
   };
 }
@@ -83,6 +85,8 @@ function genericMob(roomId: string, index: number): EnemyBlueprint {
     hp: 20,
     maxHp: 20,
     size: 8,
+    xp: 5,
+    gold: 1,
   };
 }
 

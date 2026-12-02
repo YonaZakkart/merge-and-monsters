@@ -26,6 +26,8 @@ export interface EnemyBlueprint {
   hp: number;
   maxHp: number;
   size: number;
+  xp: number;
+  gold: number;
   sourceUrl?: string;
 }
 

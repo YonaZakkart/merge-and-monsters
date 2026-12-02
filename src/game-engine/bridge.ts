@@ -8,5 +8,8 @@ export function readGameState() {
 /** Advance the store when the boss room boss is defeated in the preview. */
 export function notifyBossDefeated(): void {
   const state = useGameStore.getState();
-  if (state.sandboxMode) state.simulateIssueClose();
+  if (!state.sandboxMode) return;
+  state.simulateIssueClose();
+  // The Kaplay engine visualizes events itself; the legacy loop is the only drainer.
+  state.drainCombatEvents();
 }

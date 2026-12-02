@@ -37,7 +37,9 @@
     "issueClose": "Issue #{{number}} cerrada. {{monster}} cae.",
     "trainingDummy": "No hay issues abiertos. Dummy de entrenamiento aparecido.",
     "title": "Registro de combate",
-    "empty": "Sin eventos todavía."
+    "empty": "Sin eventos todavía.",
+    "mobDefeated": "{{monster}} derrotado. +{{xp}} XP, +{{gold}} oro.",
+    "heroDefeated": "{{hero}} ha caído. La mazmorra se reinicia."
   },
   "sandbox": {
     "title": "Controles de Sandbox",
