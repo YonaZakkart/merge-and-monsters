@@ -92,7 +92,7 @@ Task numbers are global and continue after T13.
 
 | Task | Status | Notes |
 |------|--------|-------|
-| T14 | In Progress | Kaplay scene mounts in the existing canvas with `?engine=kaplay`; it reads the store without per-frame React renders. Making it the default and retiring the legacy loop is still pending. |
+| T14 | Completed | Kaplay is the default engine and mounts in the existing canvas; it reads the store without per-frame React renders. The v0.1 arena remains behind `?engine=legacy`. |
 | T15 | Completed | Deterministic `DungeonSeed`, repository tree fetch and ETag cache, sandbox tree, room graph, and room layout generator with tests. |
 | T16 | In Progress | 8-direction movement, wall collisions, clamped camera, and room switching work in the preview. Door transitions from the room graph are pending. |
 | T17 | In Progress | Attack arc, dash, floating damage text, and screen shake work in the preview. Hit-stop and i-frames are pending. |
@@ -102,13 +102,12 @@ Task numbers are global and continue after T13.
 | T21 | Pending | Sandbox and adapter integration still uses the legacy store combat loop. |
 | T22 | Pending | Performance and regression suite for the new loop. |
 
-The preview is opt-in while the migration is in progress:
+The interactive dungeon is the default experience from this increment. The v0.1 arena is still
+available for comparison:
 
 ```text
-http://localhost:5173/?engine=kaplay
+http://localhost:5173/?engine=legacy
 ```
-
-Without the flag, the v0.1 arena remains the default experience.
 
 ## 6. Data Contracts
 

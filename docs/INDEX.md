@@ -215,6 +215,7 @@ the version starts and are linked to the version epic.
 |-----|------|--------|--------|
 | 14 | `history/v0.2.0/14-docs-roadmap-v1.md` | `docs/0.2.0-roadmap-v1.0` | Merged |
 | 15 | `history/v0.2.0/15-feature-interactive-core.md` | `feature/0.2.0-interactive-core` | Merged |
+| 16 | `history/v0.2.0/16-fix-kaplay-default.md` | `fix/0.2.0-kaplay-default` | PR Open |
 
 ---
 
@@ -261,4 +262,5 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-11-23 | R11 merged (attack lock, PAT hardening, Biome scope). R12 reviewed all of `src/`, fixed monster defeats by damage, silent level ups, sandbox reload state, and Training Dummy repeatability; added gotchas 994–997 and closed T11/T12. |
 | 2026-12-01 | R12 merged and R13 released `0.1.0`: public README rewritten with screenshots and controls, final regression passed (121 tests), all history records marked Merged, and tag `v0.1.0` created. Repository branches pruned to `main`. |
 | 2026-12-01 | v0.2.0 -> v1.0.0 roadmap defined: one folder per version, target architecture (Kaplay, client/server monorepo, Hono, Prisma, PostgreSQL, Render/Neon), ADRs 07–13, issues and labels process, six epic issues (#14–#19), and the `dev` integration branch. |
-| 2026-12-01 | R15 started v0.2.0: Kaplay preview, deterministic dungeon seed and room layout, repository tree fetch with ETag cache, store `dungeonSeed`, and gotchas 998–999. The preview is opt-in with `?engine=kaplay`. |
+| 2026-12-01 | R15 started v0.2.0: Kaplay preview, deterministic dungeon seed and room layout, repository tree fetch with ETag cache, store `dungeonSeed`, and gotchas 998–999. |
+| 2026-12-01 | R16 made Kaplay the default engine, kept the v0.1 arena behind `?engine=legacy`, added canvas focus and an engine error overlay, and documented the dungeon controls in the README. |
