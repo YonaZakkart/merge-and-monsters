@@ -346,11 +346,12 @@ describe('engine combat actions', () => {
     store().launchSandbox();
     const before = store().hero;
 
-    store().awardLoot(50, 7, 'Commit Mob');
+    store().awardLoot(50, 7, 3, 'Commit Mob');
     const after = store().hero;
 
     expect(after.xp).toBe(before.xp + 50);
     expect(after.gold).toBe(before.gold + 7);
+    expect(after.shards).toBe(before.shards + 3);
     expect(after.level).toBe(before.level);
     expect(store().combatLog[0]?.messageKey).toBe('combat.mobDefeated');
   });
@@ -359,7 +360,7 @@ describe('engine combat actions', () => {
     store().launchSandbox();
     const before = store().hero;
 
-    store().awardLoot(400, 0, 'Commit Mob');
+    store().awardLoot(400, 0, 0, 'Commit Mob');
 
     expect(store().hero.level).toBeGreaterThan(before.level);
     expect(store().combatLog[0]?.messageKey).toBe('combat.levelUp');

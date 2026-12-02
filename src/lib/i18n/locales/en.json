@@ -25,7 +25,8 @@
     "gold": "Gold",
     "weapon": "Weapon",
     "mute": "Mute",
-    "unmute": "Unmute"
+    "unmute": "Unmute",
+    "shards": "Code Shards"
   },
   "combat": {
     "heroAttacks": "{{hero}} attacks {{monster}} for {{damage}} damage.",
@@ -38,7 +39,7 @@
     "trainingDummy": "No open issues found. Training Dummy spawned.",
     "title": "Combat Log",
     "empty": "No events yet.",
-    "mobDefeated": "{{monster}} defeated. +{{xp}} XP, +{{gold}} gold.",
+    "mobDefeated": "{{monster}} defeated. +{{xp}} XP, +{{gold}} gold, +{{shards}} shards.",
     "heroDefeated": "{{hero}} fell. The dungeon resets."
   },
   "sandbox": {

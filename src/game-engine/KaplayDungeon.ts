@@ -313,7 +313,12 @@ function buildRoom(
       if (mob.hp <= 0) {
         const mobX = positionOf(mob.object).x;
         const mobY = positionOf(mob.object).y;
-        readGameState().awardLoot(mob.blueprint.xp, mob.blueprint.gold, mob.blueprint.name);
+        readGameState().awardLoot(
+          mob.blueprint.xp,
+          mob.blueprint.gold,
+          mob.blueprint.shards,
+          mob.blueprint.name
+        );
         k.destroy(mob.object);
         mobs.splice(index, 1);
         floatingText(k, mobX, mobY - 26, 'DEFEATED', '#D4AF37');
@@ -321,7 +326,7 @@ function buildRoom(
           k,
           mobX,
           mobY - 40,
-          `+${mob.blueprint.xp} XP +${mob.blueprint.gold} G`,
+          `+${mob.blueprint.xp} XP +${mob.blueprint.gold} G +${mob.blueprint.shards} S`,
           '#D4AF37'
         );
         k.shake(5);

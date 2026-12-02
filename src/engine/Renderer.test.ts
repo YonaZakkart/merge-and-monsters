@@ -49,6 +49,7 @@ const hero: HeroState = {
   hp: 50,
   maxHp: 100,
   gold: 15,
+  shards: 4,
   weaponClass: 'strictBlade',
 };
 

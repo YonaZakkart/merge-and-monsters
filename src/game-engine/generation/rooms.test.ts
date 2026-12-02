@@ -25,6 +25,7 @@ function mob(index: number) {
     size: 8,
     xp: 5,
     gold: 1,
+    shards: 1,
   };
 }
 

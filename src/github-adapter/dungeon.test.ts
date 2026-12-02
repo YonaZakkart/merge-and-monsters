@@ -111,7 +111,7 @@ describe('buildDungeonSeed', () => {
 
     const nonBoss = seed.rooms.filter((room) => !room.isBossRoom);
     expect(nonBoss.every((room) => room.mobs.length <= 4)).toBe(true);
-    expect(nonBoss.some((room) => room.mobs.length > 0)).toBe(true);
+    expect(nonBoss.every((room) => room.mobs.length >= 2)).toBe(true);
   });
 
   it('creates synthetic rooms for a sparse repository', () => {
@@ -149,6 +149,7 @@ describe('buildDungeonSeed', () => {
 
     expect(largeMob?.hp).toBeGreaterThan(smallMob?.hp ?? 0);
     expect(largeMob?.size).toBeGreaterThan(smallMob?.size ?? 0);
+    expect(largeMob?.shards).toBeGreaterThan(smallMob?.shards ?? 0);
   });
 
   it('maps the boss labels and source URL', () => {
@@ -180,5 +181,8 @@ describe('buildDungeonSeed', () => {
 
     const mob = seed.rooms.flatMap((room) => room.mobs).find((enemy) => enemy.kind === 'commit');
     expect(mob?.sourceUrl).toBe('https://github.com/octo/repo/commit/abc123');
+    expect(mob?.xp).toBeGreaterThan(0);
+    expect(mob?.gold).toBeGreaterThan(0);
+    expect(mob?.shards).toBeGreaterThan(0);
   });
 });

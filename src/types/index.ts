@@ -82,6 +82,7 @@ export interface HeroState {
   hp: number;
   maxHp: number;
   gold: number;
+  shards: number;
   weaponClass: WeaponClass;
 }
 
