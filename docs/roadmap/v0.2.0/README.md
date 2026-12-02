@@ -2,7 +2,7 @@
 
 **Version**: 0.2.0
 **Theme**: Interactive Core and Procedural Dungeon Rooms
-**Status**: In Progress
+**Status**: In Review
 **Epic issue**: [#14](https://github.com/YonaZakkart/merge-and-monsters/issues/14)
 **Depends on**: 0.1.0
 **Integration branch**: `dev`
@@ -100,7 +100,7 @@ Task numbers are global and continue after T13.
 | T19 | Completed | Issue bosses alternate a telegraphed charge lane and acid pools, switch to phase 2 at 50% HP with faster attacks and wider patterns, become briefly immune during the transition, and drop a treasure chest on defeat. |
 | T20 | Completed | HUD health, Code Shards, and the boss bar are wired. The minimap renders the room graph as a compact snake with visited, current, and boss states, updating only on room entry. |
 | T21 | Completed | Sandbox controls drive the live dungeon: commit and PR actions damage the active boss and show floating events; issue close advances to the next issue boss. Boss HP uses the store `activeMonster` as the source of truth. |
-| T22 | Pending | Performance and regression suite for the new loop. |
+| T22 | Completed | 60 FPS with 30 stress mobs after merging wall runs and reducing floor objects. Kaplay is split into its own chunk (189.6 kB, 69.6 kB gzip); the full suite has 164 tests. |
 
 The interactive dungeon is the default experience from this increment. The v0.1 arena is still
 available for comparison:
