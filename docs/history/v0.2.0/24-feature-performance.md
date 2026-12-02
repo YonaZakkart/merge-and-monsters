@@ -1,8 +1,8 @@
 # 24 — feature/0.2.0-performance
 
 **Branch**: `feature/0.2.0-performance`
-**Status**: Ready for PR
-**PR**: pending
+**Status**: PR Open
+**PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/41
 **Owner**: Y
 **Version**: 0.2.0
 **Date**: 2026-12-01

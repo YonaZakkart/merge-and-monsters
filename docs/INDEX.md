@@ -223,7 +223,7 @@ the version starts and are linked to the version epic.
 | 21 | `history/v0.2.0/21-feature-boss-patterns.md` | `feature/0.2.0-boss-patterns` | Merged |
 | 22 | `history/v0.2.0/22-feature-minimap.md` | `feature/0.2.0-minimap` | Merged |
 | 23 | `history/v0.2.0/23-feature-sandbox-integration.md` | `feature/0.2.0-sandbox-integration` | Merged |
-| 24 | `history/v0.2.0/24-feature-performance.md` | `feature/0.2.0-performance` | Ready for PR |
+| 24 | `history/v0.2.0/24-feature-performance.md` | `feature/0.2.0-performance` | PR Open |
 
 ---
 
