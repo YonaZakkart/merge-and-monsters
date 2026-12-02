@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RoomSeed } from '../../shared/contracts';
-import { generateRoomLayout } from './rooms';
+import { doorSpawn, generateRoomLayout } from './rooms';
 
 function room(overrides: Partial<RoomSeed> = {}): RoomSeed {
   return {
@@ -60,5 +60,39 @@ describe('generateRoomLayout', () => {
     const layout = generateRoomLayout('boss', room({ isBossRoom: true, mobs: [mob(0)] }));
 
     expect(layout.mobSpawns).toHaveLength(0);
+  });
+
+  it('places one door on the border for each connection', () => {
+    const layout = generateRoomLayout(
+      'doors',
+      room({ connections: ['room-0', 'room-2', 'room-3'] }),
+      25,
+      15,
+      [
+        { roomId: 'room-0', side: 'west' },
+        { roomId: 'room-2', side: 'east' },
+        { roomId: 'room-3', side: 'north' },
+      ]
+    );
+
+    expect(layout.doors).toHaveLength(3);
+    expect(layout.doors.map((door) => door.side)).toEqual(['west', 'east', 'north']);
+
+    for (const door of layout.doors) {
+      expect(layout.tiles[door.y]?.[door.x]).toBe('D');
+      const onBorder =
+        door.x === 0 || door.x === layout.width - 1 || door.y === 0 || door.y === layout.height - 1;
+      expect(onBorder).toBe(true);
+    }
+  });
+
+  it('spawns just inside the entry door', () => {
+    const layout = generateRoomLayout('entry', room({ connections: ['room-0'] }), 25, 15, [
+      { roomId: 'room-0', side: 'west' },
+    ]);
+
+    const spawn = doorSpawn(layout, 'west');
+    expect(spawn).toEqual({ x: 2, y: Math.floor(15 / 2) });
+    expect(layout.tiles[spawn.y]?.[spawn.x]).toBe('.');
   });
 });
