@@ -90,6 +90,17 @@ describe('App', () => {
     expect(stopMock).not.toHaveBeenCalled();
   });
 
+  it('returns to the connect modal when the repository is changed', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Launch Dungeon Sandbox' }));
+    await waitFor(() => expect(startKaplayMock).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Change repository' }));
+
+    expect(screen.getByRole('dialog')).toBeDefined();
+    await waitFor(() => expect(stopKaplayMock).toHaveBeenCalled());
+  });
+
   it('renders the HUD and the combat log around the canvas', () => {
     render(<App />);
 

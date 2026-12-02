@@ -17,6 +17,7 @@ function App() {
   const { t } = useTranslation();
   const connected = useGameStore((state) => state.connected);
   const dungeonSeed = useGameStore((state) => state.dungeonSeed);
+  const disconnect = useGameStore((state) => state.disconnect);
   const legacyEngine = isLegacyEngine();
   const [engineError, setEngineError] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -68,8 +69,17 @@ function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
-      <header className="border-b border-gold/30 px-4 py-3">
+      <header className="flex items-center justify-between border-b border-gold/30 px-4 py-3">
         <h1 className="text-xl font-bold text-gold">{t('app.title')}</h1>
+        {connected ? (
+          <button
+            type="button"
+            onClick={disconnect}
+            className="rounded border border-gold/40 px-3 py-1 text-xs text-gold hover:border-gold"
+          >
+            {t('app.changeRepo')}
+          </button>
+        ) : null}
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 p-4 lg:flex-row">

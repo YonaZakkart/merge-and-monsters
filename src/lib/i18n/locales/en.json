@@ -2,7 +2,8 @@
   "app": {
     "title": "Merge & Monsters",
     "canvasLabel": "Dungeon viewport",
-    "engineError": "The dungeon engine could not start. Reload with ?engine=legacy to use the arena view."
+    "engineError": "The dungeon engine could not start. Reload with ?engine=legacy to use the arena view.",
+    "changeRepo": "Change repository"
   },
   "connect": {
     "title": "Enter a GitHub Repository",

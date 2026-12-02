@@ -42,6 +42,7 @@ export interface GameStoreActions {
   damageActiveMonster: (damage: number) => { defeated: boolean; monster: MonsterEntity | null };
   awardLoot: (xp: number, gold: number, shards: number, monsterName: string) => void;
   enterRoom: (roomId: string) => void;
+  disconnect: () => void;
   advanceMonsterQueue: () => void;
   drainCombatEvents: () => CombatEvent[];
   reset: () => void;
@@ -567,6 +568,24 @@ export const useGameStore = create<GameStoreState>()(
         if (events.length === 0) return [];
         set({ pendingEvents: [] });
         return events;
+      },
+
+      disconnect: () => {
+        setSandboxMode(false);
+        sessionStorage.removeItem(PAT_STORAGE_KEY);
+        set({
+          repoSlug: null,
+          connected: false,
+          sandboxMode: false,
+          monsterQueue: [],
+          activeMonster: null,
+          combatLog: [],
+          pendingEvents: [],
+          dungeonSeed: null,
+          currentRoomId: null,
+          visitedRoomIds: [],
+          attacking: false,
+        });
       },
 
       reset: () => {

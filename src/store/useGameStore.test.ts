@@ -385,6 +385,25 @@ describe('engine combat actions', () => {
   });
 });
 
+describe('disconnect', () => {
+  it('returns to the connect state and clears the run', () => {
+    store().launchSandbox();
+    store().disconnect();
+    const state = store();
+
+    expect(state.connected).toBe(false);
+    expect(state.sandboxMode).toBe(false);
+    expect(state.dungeonSeed).toBeNull();
+    expect(state.activeMonster).toBeNull();
+    expect(state.combatLog).toHaveLength(0);
+    expect(state.currentRoomId).toBeNull();
+    expect(state.visitedRoomIds).toHaveLength(0);
+
+    const persisted = JSON.parse(localStorage.getItem(STORE_STORAGE_KEY) ?? '{}');
+    expect(persisted.state.connected).toBe(false);
+  });
+});
+
 describe('room tracking', () => {
   it('starts at the first room and records visited rooms once', () => {
     store().launchSandbox();
