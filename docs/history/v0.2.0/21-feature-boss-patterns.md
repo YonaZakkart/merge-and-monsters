@@ -1,8 +1,8 @@
 # 21 — feature/0.2.0-boss-patterns
 
 **Branch**: `feature/0.2.0-boss-patterns`
-**Status**: Ready for PR
-**PR**: pending
+**Status**: PR Open
+**PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/35
 **Owner**: Y
 **Version**: 0.2.0
 **Date**: 2026-12-01
