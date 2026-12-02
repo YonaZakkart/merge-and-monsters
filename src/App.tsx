@@ -39,7 +39,9 @@ function App() {
       const rect = container.getBoundingClientRect();
       canvas.width = Math.max(1, Math.round(rect.width));
       canvas.height = Math.max(1, Math.round(rect.height));
-      const started = startKaplayDungeon(canvas, dungeonSeed);
+      const roomParam = Number(new URLSearchParams(window.location.search).get('room'));
+      const initialRoom = Number.isInteger(roomParam) && roomParam >= 0 ? roomParam : 0;
+      const started = startKaplayDungeon(canvas, dungeonSeed, initialRoom);
       setEngineError(!started);
       if (!started) return;
       canvas.focus();

@@ -1,6 +1,18 @@
 import kaplay from 'kaplay';
 import type { Biome, DungeonSeed, EnemyBlueprint } from '../shared/contracts';
 import { notifyBossDefeated, readGameState } from './bridge';
+import {
+  type BossPattern,
+  type BossPhase,
+  type Point,
+  acidPoolPositions,
+  bossAttackInterval,
+  bossPatternFor,
+  bossPhaseForHp,
+  bossTelegraphDuration,
+  chargeLane,
+  pointInChargeLane,
+} from './combat/boss';
 import { doorLinksFor, entrySideFor } from './generation/doors';
 import { doorSpawn, generateRoomLayout } from './generation/rooms';
 
@@ -43,11 +55,34 @@ function setObjectOpacity(object: KaplayObject, opacity: number): void {
   (object as unknown as { opacity: number }).opacity = opacity;
 }
 
+function setObjectText(object: KaplayObject, text: string): void {
+  (object as unknown as { text: string }).text = text;
+}
+
 interface MobState {
   object: KaplayObject;
   blueprint: EnemyBlueprint;
   hp: number;
   attackCooldown: number;
+}
+
+interface BossTelegraph {
+  pattern: BossPattern;
+  elapsed: number;
+  duration: number;
+  visuals: KaplayObject[];
+  from?: Point;
+  to?: Point;
+  positions?: Point[];
+}
+
+interface HazardState {
+  object: KaplayObject;
+  x: number;
+  y: number;
+  radius: number;
+  life: number;
+  damageCooldown: number;
 }
 
 interface EngineState {
@@ -154,19 +189,30 @@ function buildRoom(
   let bossObject: KaplayObject | null = null;
   let bossHp = 0;
   let bossBar: KaplayObject | null = null;
+  let bossLabel: KaplayObject | null = null;
+  let bossPhase: BossPhase = 1;
+  let bossAttackTimer = 2.5;
+  let bossPatternIndex = 0;
+  let bossTelegraph: BossTelegraph | null = null;
+  let bossInvulnerable = 0;
+  const hazards: HazardState[] = [];
   const boss = room.isBossRoom ? seed.boss : null;
+  const bossPoint = {
+    x: layout.width * TILE - 5 * TILE,
+    y: layout.height * TILE - 5 * TILE,
+  };
 
   if (boss) {
     bossHp = boss.hp;
     bossObject = k.add([
       k.rect(48, 48),
-      k.pos(layout.width * TILE - 5 * TILE, layout.height * TILE - 5 * TILE),
+      k.pos(bossPoint.x, bossPoint.y),
       k.color('#C0392B'),
       k.area(),
       k.body({ isStatic: true }),
     ]);
-    k.add([
-      k.text(`${boss.name}  ${boss.hp}/${boss.maxHp}`, { size: 12 }),
+    bossLabel = k.add([
+      k.text(`${boss.name}  ${boss.hp}/${boss.maxHp}  phase 1`, { size: 12 }),
       k.pos(10, 48),
       k.color('#C0392B'),
       k.fixed(),
@@ -199,6 +245,151 @@ function buildRoom(
   let attackCooldown = 0;
   let invulnerableTimer = 0;
   let hitStop = 0;
+
+  const clampPoint = (point: Point): Point => ({
+    x: Math.max(TILE * 1.5, Math.min(layout.width * TILE - TILE * 1.5, point.x)),
+    y: Math.max(TILE * 1.5, Math.min(layout.height * TILE - TILE * 1.5, point.y)),
+  });
+
+  const updateBossLabel = () => {
+    if (!boss || !bossLabel) return;
+    setObjectText(bossLabel, `${boss.name}  ${bossHp}/${boss.maxHp}  phase ${bossPhase}`);
+  };
+
+  const destroyTelegraph = () => {
+    if (!bossTelegraph) return;
+    for (const visual of bossTelegraph.visuals) k.destroy(visual);
+    bossTelegraph = null;
+  };
+
+  const spawnPools = (positions: Point[], phase: BossPhase) => {
+    for (const position of positions) {
+      const radius = phase === 1 ? 26 : 30;
+      const object = k.add([
+        k.circle(radius),
+        k.pos(position.x, position.y),
+        k.anchor('center'),
+        k.color('#4E8C4A'),
+        k.opacity(0.35),
+      ]);
+      hazards.push({
+        object,
+        x: position.x,
+        y: position.y,
+        radius,
+        life: 3.2,
+        damageCooldown: 0,
+      });
+    }
+  };
+
+  const startBossTelegraph = () => {
+    if (!bossObject) return;
+    const pattern = bossPatternFor(bossPatternIndex);
+    bossPatternIndex += 1;
+    const duration = bossTelegraphDuration(bossPhase);
+    const playerPoint = { x: positionOf(player).x, y: positionOf(player).y };
+
+    if (pattern === 'charge') {
+      const from = { x: positionOf(bossObject).x, y: positionOf(bossObject).y };
+      const to = playerPoint;
+      const lane = chargeLane(from, to);
+      const visual = k.add([
+        k.rect(lane.length, lane.width),
+        k.pos(lane.x, lane.y),
+        k.anchor('center'),
+        k.rotate(lane.angle),
+        k.color('#C0392B'),
+        k.opacity(0.35),
+      ]);
+      bossTelegraph = { pattern, elapsed: 0, duration, visuals: [visual], from, to };
+      return;
+    }
+
+    const positions = acidPoolPositions(playerPoint, bossPhase).map(clampPoint);
+    const visuals = positions.map((position) =>
+      k.add([
+        k.circle(bossPhase === 1 ? 26 : 30),
+        k.pos(position.x, position.y),
+        k.anchor('center'),
+        k.color('#4E8C4A'),
+        k.opacity(0.3),
+      ])
+    );
+    bossTelegraph = { pattern, elapsed: 0, duration, visuals, positions };
+  };
+
+  const resolveBossTelegraph = () => {
+    if (!boss || !bossTelegraph) return;
+    const telegraph = bossTelegraph;
+    destroyTelegraph();
+
+    if (telegraph.pattern === 'charge' && telegraph.from && telegraph.to) {
+      const playerPoint = { x: positionOf(player).x, y: positionOf(player).y };
+      if (invulnerableTimer === 0 && pointInChargeLane(playerPoint, telegraph.from, telegraph.to)) {
+        const damage = bossPhase === 1 ? 18 : 26;
+        const defeated = readGameState().damageHero(damage, boss.name);
+        floatingText(k, playerPoint.x, playerPoint.y - 18, `-${damage}`, '#C0392B');
+        k.shake(4);
+        if (defeated) {
+          floatingText(k, playerPoint.x, playerPoint.y - 32, 'DEFEATED', '#C0392B');
+          k.go('dungeon', 0);
+          return;
+        }
+      }
+    } else if (telegraph.positions) {
+      spawnPools(telegraph.positions, bossPhase);
+    }
+
+    bossAttackTimer = bossAttackInterval(bossPhase);
+  };
+
+  const updateBoss = (dt: number) => {
+    if (!bossObject || !boss || bossHp <= 0) return;
+    bossInvulnerable = Math.max(0, bossInvulnerable - dt);
+
+    for (let index = hazards.length - 1; index >= 0; index -= 1) {
+      const hazard = hazards[index];
+      if (!hazard) continue;
+      hazard.life -= dt;
+      hazard.damageCooldown = Math.max(0, hazard.damageCooldown - dt);
+      if (hazard.life <= 0) {
+        k.destroy(hazard.object);
+        hazards.splice(index, 1);
+        continue;
+      }
+
+      const dx = positionOf(player).x - hazard.x;
+      const dy = positionOf(player).y - hazard.y;
+      if (
+        Math.hypot(dx, dy) <= hazard.radius &&
+        hazard.damageCooldown === 0 &&
+        invulnerableTimer === 0
+      ) {
+        const damage = bossPhase === 1 ? 8 : 12;
+        const defeated = readGameState().damageHero(damage, `${boss.name} acid`);
+        floatingText(k, positionOf(player).x, positionOf(player).y - 16, `-${damage}`, '#4E8C4A');
+        k.shake(1);
+        hazard.damageCooldown = 0.9;
+        if (defeated) {
+          floatingText(k, positionOf(player).x, positionOf(player).y - 30, 'DEFEATED', '#C0392B');
+          k.go('dungeon', 0);
+          return;
+        }
+      }
+    }
+
+    if (bossTelegraph) {
+      bossTelegraph.elapsed += dt;
+      const pulse = 0.25 + 0.2 * Math.sin(bossTelegraph.elapsed * 20);
+      for (const visual of bossTelegraph.visuals) setObjectOpacity(visual, pulse);
+      if (bossTelegraph.elapsed >= bossTelegraph.duration) resolveBossTelegraph();
+      return;
+    }
+
+    bossAttackTimer -= dt;
+    if (bossAttackTimer <= 0) startBossTelegraph();
+  };
 
   k.onUpdate(() => {
     hitStop = Math.max(0, hitStop - k.dt());
@@ -246,6 +437,8 @@ function buildRoom(
           }
         }
       }
+
+      updateBoss(k.dt());
 
       if (transitionCooldown === 0) {
         for (const door of layout.doors) {
@@ -340,31 +533,54 @@ function buildRoom(
       const inArc = dx * facing.x + dy * facing.y > 0;
 
       if (distance <= ATTACK_RANGE + 20 && inArc) {
-        bossHp = Math.max(0, bossHp - damage);
         hit = true;
-        hitStop = 0.05;
-        floatingText(
-          k,
-          positionOf(bossObject).x,
-          positionOf(bossObject).y - 30,
-          `-${damage}`,
-          '#D4AF37'
-        );
-        k.shake(crit ? 8 : 4);
-        if (bossBar) setObjectWidth(bossBar, 220 * (bossHp / (boss?.maxHp ?? 1)));
+        const bossX = positionOf(bossObject).x;
+        const bossY = positionOf(bossObject).y;
 
-        if (bossHp === 0) {
-          k.destroy(bossObject);
-          bossObject = null;
-          floatingText(
-            k,
-            positionOf(player).x,
-            positionOf(player).y - 30,
-            'BOSS DEFEATED',
-            '#D4AF37'
-          );
-          k.shake(8);
-          notifyBossDefeated();
+        if (bossInvulnerable > 0) {
+          floatingText(k, bossX, bossY - 30, 'IMMUNE', '#8A8A8A');
+        } else {
+          bossHp = Math.max(0, bossHp - damage);
+          hitStop = 0.05;
+          floatingText(k, bossX, bossY - 30, `-${damage}`, '#D4AF37');
+          k.shake(crit ? 8 : 4);
+          if (bossBar) setObjectWidth(bossBar, 220 * (bossHp / (boss?.maxHp ?? 1)));
+
+          const nextPhase = bossPhaseForHp(bossHp, boss?.maxHp ?? 1);
+          if (nextPhase > bossPhase) {
+            bossPhase = nextPhase;
+            bossInvulnerable = 0.7;
+            bossAttackTimer = 1.2;
+            floatingText(k, bossX, bossY - 50, 'PHASE 2', '#C0392B');
+            k.shake(6);
+          }
+          updateBossLabel();
+
+          if (bossHp === 0) {
+            destroyTelegraph();
+            for (const hazard of hazards) k.destroy(hazard.object);
+            hazards.length = 0;
+            k.destroy(bossObject);
+            bossObject = null;
+            if (bossBar) setObjectWidth(bossBar, 0);
+            if (bossLabel) setObjectText(bossLabel, `${boss?.name ?? 'Boss'} DEFEATED`);
+            floatingText(
+              k,
+              positionOf(player).x,
+              positionOf(player).y - 30,
+              'BOSS DEFEATED',
+              '#D4AF37'
+            );
+            k.shake(8);
+            k.add([
+              k.rect(28, 28),
+              k.pos(bossX, bossY),
+              k.color('#D4AF37'),
+              k.area(),
+              k.body({ isStatic: true }),
+            ]);
+            notifyBossDefeated();
+          }
         }
       }
     }
@@ -390,12 +606,16 @@ function buildRoom(
 }
 
 /** Start the Kaplay dungeon preview. Returns false when the engine cannot start. */
-export function startKaplayDungeon(canvas: HTMLCanvasElement, seed: DungeonSeed): boolean {
+export function startKaplayDungeon(
+  canvas: HTMLCanvasElement,
+  seed: DungeonSeed,
+  initialRoom = 0
+): boolean {
   engineState.seed = seed;
 
   if (engineState.game) {
     if (engineState.canvas !== canvas) return false;
-    engineState.game.go('dungeon', 0);
+    engineState.game.go('dungeon', initialRoom);
     return true;
   }
 
@@ -418,7 +638,7 @@ export function startKaplayDungeon(canvas: HTMLCanvasElement, seed: DungeonSeed)
       if (!engineState.seed) return;
       buildRoom(k, engineState.seed, index, fromRoomId);
     });
-    k.go('dungeon', 0);
+    k.go('dungeon', initialRoom);
     return true;
   } catch {
     engineState.game = null;
