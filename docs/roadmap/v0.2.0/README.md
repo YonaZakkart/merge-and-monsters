@@ -2,7 +2,7 @@
 
 **Version**: 0.2.0
 **Theme**: Interactive Core and Procedural Dungeon Rooms
-**Status**: In Review
+**Status**: Released
 **Epic issue**: [#14](https://github.com/YonaZakkart/merge-and-monsters/issues/14)
 **Depends on**: 0.1.0
 **Integration branch**: `dev`
