@@ -1,7 +1,7 @@
 # 25 — fix/0.2.0-leave-sandbox
 
 **Branch**: `fix/0.2.0-leave-sandbox`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/44
 **Owner**: Y
 **Version**: 0.2.0
