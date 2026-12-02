@@ -222,6 +222,7 @@ the version starts and are linked to the version epic.
 | 20 | `history/v0.2.0/20-feature-code-shards.md` | `feature/0.2.0-code-shards` | Merged |
 | 21 | `history/v0.2.0/21-feature-boss-patterns.md` | `feature/0.2.0-boss-patterns` | Merged |
 | 22 | `history/v0.2.0/22-feature-minimap.md` | `feature/0.2.0-minimap` | Merged |
+| 23 | `history/v0.2.0/23-feature-sandbox-integration.md` | `feature/0.2.0-sandbox-integration` | PR Open |
 
 ---
 
@@ -247,6 +248,7 @@ the version starts and are linked to the version epic.
 | 999 | `gotchas/v0.2.0/999-trap-kaplay-styled-text-brackets.md` | trap | Resolved |
 | 1000 | `gotchas/v0.2.0/1000-trap-kaplay-singleton.md` | trap | Resolved |
 | 1001 | `gotchas/v0.2.0/1001-trap-kaplay-pending-events.md` | trap | Resolved |
+| 1002 | `gotchas/v0.2.0/1002-trap-attacking-flag-kaplay.md` | trap | Resolved |
 
 ---
 
@@ -278,3 +280,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-01 | R20 completed T18: Code Shards in `HeroState`, mob blueprints, loot, persistence, HUD, and locales; rooms guarantee at least two mobs. |
 | 2026-12-01 | R21 completed T19: boss charge and acid-pool telegraphs, phase 2 at 50% HP, immunity window, defeat chest, pillar-free boss rooms, and `?room=` debug entry. |
 | 2026-12-01 | R22 completed T20: room tracking in the store, `enterRoom`, snake minimap with visited/current/boss states, HUD placement, locales, and tests. |
+| 2026-12-01 | R23 completed T21: `damageActiveMonster`, store-driven boss HP, next-issue rebuild, event draining, sandbox button re-enable, and gotcha 1002. |

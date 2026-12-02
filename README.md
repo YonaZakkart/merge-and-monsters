@@ -37,7 +37,7 @@ Enter a GitHub repository slug (`owner/repo`), `github.com/owner/repo`, or a ful
 
 ### Sandbox Mode
 
-Click **Launch Dungeon Sandbox** to play with a pre-configured mock repository. No GitHub account or internet connection required. Use the sandbox controls to simulate commits, PR merges, and issue closes.
+Click **Launch Dungeon Sandbox** to play with a pre-configured mock repository. No GitHub account or internet connection required. The sandbox controls drive the live dungeon: simulate commits and PR merges to damage the active boss and gain XP, or close an issue to advance to the next boss.
 
 ![Interactive dungeon preview](docs/screenshots/04-dungeon.png)
 

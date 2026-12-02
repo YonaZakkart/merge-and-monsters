@@ -39,6 +39,7 @@ export interface GameStoreActions {
   setAttacking: (attacking: boolean) => void;
   addCombatLogEntry: (entry: CombatLogEntry) => void;
   damageHero: (damage: number, monsterName: string) => boolean;
+  damageActiveMonster: (damage: number) => { defeated: boolean; monster: MonsterEntity | null };
   awardLoot: (xp: number, gold: number, shards: number, monsterName: string) => void;
   enterRoom: (roomId: string) => void;
   advanceMonsterQueue: () => void;
@@ -499,6 +500,43 @@ export const useGameStore = create<GameStoreState>()(
             ? state.visitedRoomIds
             : [...state.visitedRoomIds, roomId],
         })),
+
+      damageActiveMonster: (damage) => {
+        const state = get();
+        const outcome = damageMonster(state.activeMonster, state.monsterQueue, damage);
+        if (!outcome) return { defeated: false, monster: null };
+
+        if (!outcome.defeated) {
+          set({ activeMonster: outcome.activeMonster });
+          return { defeated: false, monster: null };
+        }
+
+        const defeated = outcome.defeated;
+        const defeatedKey = defeatedIssueKey(state.repoSlug, defeated);
+        const processedIds = defeatedKey
+          ? new Set([...state.processedIds, defeatedKey])
+          : state.processedIds;
+
+        set({
+          hero: { ...state.hero, gold: state.hero.gold + defeated.goldReward },
+          activeMonster: outcome.activeMonster,
+          monsterQueue: outcome.monsterQueue,
+          processedIds,
+          pendingEvents: [
+            ...state.pendingEvents,
+            { type: 'monsterDefeated', gold: defeated.goldReward, timestamp: Date.now() },
+          ],
+          combatLog: [
+            createLogEntry('combat.monsterDefeated', {
+              monster: defeated.name,
+              gold: defeated.goldReward,
+            }),
+            ...state.combatLog,
+          ].slice(0, MAX_LOG_ENTRIES),
+        });
+
+        return { defeated: true, monster: defeated };
+      },
 
       awardLoot: (xp, gold, shards, monsterName) => {
         const state = get();
