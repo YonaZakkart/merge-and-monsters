@@ -342,6 +342,24 @@ describe('engine combat actions', () => {
     expect(store().combatLog[0]?.messageKey).toBe('combat.heroDefeated');
   });
 
+  it('damages the active monster and advances the queue on defeat', () => {
+    store().launchSandbox();
+    const before = store().activeMonster;
+    const hp = before?.hp ?? 0;
+    const gold = store().hero.gold;
+
+    const hit = store().damageActiveMonster(10);
+    expect(hit.defeated).toBe(false);
+    expect(store().activeMonster?.hp).toBe(hp - 10);
+
+    const kill = store().damageActiveMonster(9999);
+    expect(kill.defeated).toBe(true);
+    expect(kill.monster?.id).toBe(before?.id);
+    expect(store().hero.gold).toBe(gold + (before?.goldReward ?? 0));
+    expect(store().activeMonster?.id).not.toBe(before?.id);
+    expect(store().combatLog[0]?.messageKey).toBe('combat.monsterDefeated');
+  });
+
   it('awards XP and gold from a defeated mob', () => {
     store().launchSandbox();
     const before = store().hero;

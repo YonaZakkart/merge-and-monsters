@@ -1,6 +1,6 @@
 import kaplay from 'kaplay';
 import type { Biome, DungeonSeed, EnemyBlueprint } from '../shared/contracts';
-import { notifyBossDefeated, readGameState } from './bridge';
+import { readGameState } from './bridge';
 import {
   type BossPattern,
   type BossPhase,
@@ -197,7 +197,13 @@ function buildRoom(
   let bossTelegraph: BossTelegraph | null = null;
   let bossInvulnerable = 0;
   const hazards: HazardState[] = [];
-  const boss = room.isBossRoom ? seed.boss : null;
+  const activeMonster = room.isBossRoom ? readGameState().activeMonster : null;
+  const bossMonsterId = activeMonster?.id ?? null;
+  const boss = room.isBossRoom
+    ? activeMonster
+      ? { name: activeMonster.name, hp: activeMonster.hp, maxHp: activeMonster.maxHp }
+      : seed.boss
+    : null;
   const bossPoint = {
     x: layout.width * TILE - 5 * TILE,
     y: layout.height * TILE - 5 * TILE,
@@ -347,6 +353,18 @@ function buildRoom(
 
   const updateBoss = (dt: number) => {
     if (!bossObject || !boss || bossHp <= 0) return;
+
+    const active = readGameState().activeMonster;
+    if (active && active.id !== bossMonsterId) {
+      k.go('dungeon', roomIndex);
+      return;
+    }
+    if (active && active.hp !== bossHp) {
+      bossHp = active.hp;
+      if (bossBar) setObjectWidth(bossBar, 220 * (bossHp / (boss?.maxHp ?? 1)));
+      updateBossLabel();
+    }
+
     bossInvulnerable = Math.max(0, bossInvulnerable - dt);
 
     for (let index = hazards.length - 1; index >= 0; index -= 1) {
@@ -393,6 +411,33 @@ function buildRoom(
   };
 
   k.onUpdate(() => {
+    for (const event of readGameState().drainCombatEvents()) {
+      const playerX = positionOf(player).x;
+      const playerY = positionOf(player).y;
+      const targetX = bossObject ? positionOf(bossObject).x : playerX + 24;
+      const targetY = bossObject ? positionOf(bossObject).y - 20 : playerY - 14;
+
+      switch (event.type) {
+        case 'xpGain':
+          floatingText(k, playerX, playerY - 34, `+${event.xp ?? 0} XP`, '#D4AF37');
+          break;
+        case 'heroAttack':
+          floatingText(k, targetX, targetY, `-${event.damage ?? 0}`, '#D4AF37');
+          break;
+        case 'monsterDefeated':
+          floatingText(k, playerX, playerY - 48, `+${event.gold ?? 0} G`, '#D4AF37');
+          break;
+        case 'levelUp':
+          floatingText(k, playerX, playerY - 62, `LVL ${event.level ?? 1}`, '#D4AF37');
+          break;
+        case 'monsterAttack':
+          floatingText(k, playerX, playerY - 16, `-${event.damage ?? 0}`, '#C0392B');
+          break;
+      }
+    }
+
+    if (readGameState().attacking) readGameState().setAttacking(false);
+
     hitStop = Math.max(0, hitStop - k.dt());
     dashCooldown = Math.max(0, dashCooldown - k.dt());
     transitionCooldown = Math.max(0, transitionCooldown - k.dt());
@@ -541,7 +586,9 @@ function buildRoom(
         if (bossInvulnerable > 0) {
           floatingText(k, bossX, bossY - 30, 'IMMUNE', '#8A8A8A');
         } else {
-          bossHp = Math.max(0, bossHp - damage);
+          const result = readGameState().damageActiveMonster(damage);
+          const active = readGameState().activeMonster;
+          bossHp = result.defeated ? 0 : (active?.hp ?? 0);
           hitStop = 0.05;
           floatingText(k, bossX, bossY - 30, `-${damage}`, '#D4AF37');
           k.shake(crit ? 8 : 4);
@@ -557,7 +604,7 @@ function buildRoom(
           }
           updateBossLabel();
 
-          if (bossHp === 0) {
+          if (result.defeated) {
             destroyTelegraph();
             for (const hazard of hazards) k.destroy(hazard.object);
             hazards.length = 0;
@@ -580,7 +627,6 @@ function buildRoom(
               k.area(),
               k.body({ isStatic: true }),
             ]);
-            notifyBossDefeated();
           }
         }
       }
