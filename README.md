@@ -1,6 +1,6 @@
 # Merge & Monsters
 
-**Version 0.1.0**
+**Version 0.2.0 (in development)** — stable release: `0.1.0`
 
 A browser-based retro pixel-art dungeon crawler RPG powered by live GitHub repository telemetry.
 
@@ -39,6 +39,24 @@ Enter a GitHub repository slug (`owner/repo`), `github.com/owner/repo`, or a ful
 
 Click **Launch Dungeon Sandbox** to play with a pre-configured mock repository. No GitHub account or internet connection required. Use the sandbox controls to simulate commits, PR merges, and issue closes.
 
+![Interactive dungeon preview](docs/screenshots/04-dungeon.png)
+
+### Dungeon Controls
+
+The interactive dungeon is the default engine from v0.2. The v0.1 arena remains available at
+`http://localhost:5173/?engine=legacy`.
+
+| Input | Action |
+|-------|--------|
+| `WASD` / arrow keys | Move the hero in 8 directions |
+| `Space` | Attack in the facing direction |
+| `Shift` | Dash |
+| `Q` / `E` | Previous / next room |
+| **Mute** / **Unmute** button | Toggle all synthesized SFX |
+
+Enter the dungeon by connecting a repository or by launching the sandbox. The canvas must have focus
+for keyboard input; click it if the controls stop responding.
+
 ### Hero Progression
 
 - Commits award XP based on diff size: `floor(25 * ln(1 + lines_changed)) + 50 * merged_prs`
@@ -56,7 +74,7 @@ Click **Launch Dungeon Sandbox** to play with a pre-configured mock repository. 
 - Closing an issue defeats the active monster and awards gold
 - When no open issues remain, a repeatable Training Dummy takes its place
 
-### Controls
+### Interface Controls
 
 | Input | Action |
 |-------|--------|

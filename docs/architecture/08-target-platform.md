@@ -193,7 +193,7 @@ The Zustand store remains the shared state boundary:
 
 | Version | Change |
 |---------|--------|
-| v0.2.0 | Rename and reorganize `src/` into `game-engine/`, `github-adapter/`, `ui-hud/`, `shared/`; replace the custom loop with Kaplay |
+| v0.2.0 | Rename and reorganize `src/` into `game-engine/`, `github-adapter/`, `ui-hud/`, `shared/`; replace the custom loop with Kaplay (now the default; the v0.1 arena stays behind `?engine=legacy`) |
 | v0.3.0 | Move client code under `client/`, add `server/` and `shared/`, introduce the pnpm workspace and single-origin build |
 | v0.6.0 | Expand persistence behind the server API; the client hydrates at login |
 | v0.8.0 | Add the event bus and SSE route on the server |
