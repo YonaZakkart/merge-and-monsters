@@ -1,8 +1,8 @@
 # 19 — feature/0.2.0-combat-core
 
 **Branch**: `feature/0.2.0-combat-core`
-**Status**: Ready for PR
-**PR**: pending
+**Status**: PR Open
+**PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/31
 **Owner**: Y
 **Version**: 0.2.0
 **Date**: 2026-12-01

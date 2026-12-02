@@ -218,7 +218,7 @@ the version starts and are linked to the version epic.
 | 16 | `history/v0.2.0/16-fix-kaplay-default.md` | `fix/0.2.0-kaplay-default` | Merged |
 | 17 | `history/v0.2.0/17-fix-kaplay-singleton.md` | `fix/0.2.0-kaplay-singleton` | Merged |
 | 18 | `history/v0.2.0/18-feature-doors.md` | `feature/0.2.0-doors` | Merged |
-| 19 | `history/v0.2.0/19-feature-combat-core.md` | `feature/0.2.0-combat-core` | Ready for PR |
+| 19 | `history/v0.2.0/19-feature-combat-core.md` | `feature/0.2.0-combat-core` | PR Open |
 
 ---
 
