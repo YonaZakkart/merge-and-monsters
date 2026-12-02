@@ -1,7 +1,7 @@
 # 16 — fix/0.2.0-kaplay-default
 
 **Branch**: `fix/0.2.0-kaplay-default`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/25
 **Owner**: Y
 **Version**: 0.2.0
