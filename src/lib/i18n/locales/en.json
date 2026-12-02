@@ -1,7 +1,9 @@
 {
   "app": {
     "title": "Merge & Monsters",
-    "canvasLabel": "Dungeon viewport"
+    "canvasLabel": "Dungeon viewport",
+    "engineError": "The dungeon engine could not start. Reload with ?engine=legacy to use the arena view.",
+    "changeRepo": "Change repository"
   },
   "connect": {
     "title": "Enter a GitHub Repository",
@@ -24,7 +26,10 @@
     "gold": "Gold",
     "weapon": "Weapon",
     "mute": "Mute",
-    "unmute": "Unmute"
+    "unmute": "Unmute",
+    "shards": "Code Shards",
+    "minimap": "Minimap",
+    "minimapLabel": "Dungeon minimap"
   },
   "combat": {
     "heroAttacks": "{{hero}} attacks {{monster}} for {{damage}} damage.",
@@ -36,7 +41,9 @@
     "issueClose": "Issue #{{number}} closed. {{monster}} falls.",
     "trainingDummy": "No open issues found. Training Dummy spawned.",
     "title": "Combat Log",
-    "empty": "No events yet."
+    "empty": "No events yet.",
+    "mobDefeated": "{{monster}} defeated. +{{xp}} XP, +{{gold}} gold, +{{shards}} shards.",
+    "heroDefeated": "{{hero}} fell. The dungeon resets."
   },
   "sandbox": {
     "title": "Sandbox Controls",

@@ -23,6 +23,7 @@ export default defineConfig({
           vendor: ['react', 'react-dom', 'zustand'],
           i18n: ['i18next', 'react-i18next'],
           octokit: ['@octokit/rest'],
+          kaplay: ['kaplay'],
         },
       },
     },

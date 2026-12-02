@@ -58,6 +58,10 @@ export function HeroHud() {
           <dt className="text-muted">{t('hud.gold')}</dt>
           <dd className="font-mono text-gold">{hero.gold}</dd>
         </div>
+        <div>
+          <dt className="text-muted">{t('hud.shards')}</dt>
+          <dd className="font-mono text-gold">{hero.shards}</dd>
+        </div>
       </dl>
 
       <div>

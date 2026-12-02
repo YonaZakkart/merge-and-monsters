@@ -1,7 +1,9 @@
 # Project Structure
 
-**Last updated**: 2025-01-27
+**Last updated**: 2026-12-01
 **Version**: 0.1.0
+**Status**: describes the shipped v0.1.0 layout. The target module split and monorepo layout are in
+`08-target-platform.md`.
 
 ---
 

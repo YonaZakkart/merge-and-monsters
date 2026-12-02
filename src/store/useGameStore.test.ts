@@ -48,6 +48,8 @@ describe('useGameStore', () => {
       expect(state.activeMonster).not.toBeNull();
       expect(state.monsterQueue).toHaveLength(3);
       expect(state.combatLog).toHaveLength(8);
+      expect(state.dungeonSeed?.rooms.length).toBeGreaterThanOrEqual(3);
+      expect(state.dungeonSeed?.boss?.issueNumber).toBe(104);
     });
 
     it('does not award XP twice when the sandbox is relaunched', () => {
@@ -323,6 +325,101 @@ describe('useGameStore', () => {
       expect(state.processedIds.size).toBe(0);
       expect(sessionStorage.getItem(PAT_STORAGE_KEY)).toBeNull();
     });
+  });
+});
+
+describe('engine combat actions', () => {
+  it('damages the hero, logs the hit, and restores HP on defeat', () => {
+    store().launchSandbox();
+    const maxHp = store().hero.maxHp;
+
+    expect(store().damageHero(10, 'Commit Mob')).toBe(false);
+    expect(store().hero.hp).toBe(maxHp - 10);
+    expect(store().combatLog[0]?.messageKey).toBe('combat.monsterAttacks');
+
+    expect(store().damageHero(maxHp, 'Commit Mob')).toBe(true);
+    expect(store().hero.hp).toBe(maxHp);
+    expect(store().combatLog[0]?.messageKey).toBe('combat.heroDefeated');
+  });
+
+  it('damages the active monster and advances the queue on defeat', () => {
+    store().launchSandbox();
+    const before = store().activeMonster;
+    const hp = before?.hp ?? 0;
+    const gold = store().hero.gold;
+
+    const hit = store().damageActiveMonster(10);
+    expect(hit.defeated).toBe(false);
+    expect(store().activeMonster?.hp).toBe(hp - 10);
+
+    const kill = store().damageActiveMonster(9999);
+    expect(kill.defeated).toBe(true);
+    expect(kill.monster?.id).toBe(before?.id);
+    expect(store().hero.gold).toBe(gold + (before?.goldReward ?? 0));
+    expect(store().activeMonster?.id).not.toBe(before?.id);
+    expect(store().combatLog[0]?.messageKey).toBe('combat.monsterDefeated');
+  });
+
+  it('awards XP and gold from a defeated mob', () => {
+    store().launchSandbox();
+    const before = store().hero;
+
+    store().awardLoot(50, 7, 3, 'Commit Mob');
+    const after = store().hero;
+
+    expect(after.xp).toBe(before.xp + 50);
+    expect(after.gold).toBe(before.gold + 7);
+    expect(after.shards).toBe(before.shards + 3);
+    expect(after.level).toBe(before.level);
+    expect(store().combatLog[0]?.messageKey).toBe('combat.mobDefeated');
+  });
+
+  it('logs a level up when loot crosses a threshold', () => {
+    store().launchSandbox();
+    const before = store().hero;
+
+    store().awardLoot(400, 0, 0, 'Commit Mob');
+
+    expect(store().hero.level).toBeGreaterThan(before.level);
+    expect(store().combatLog[0]?.messageKey).toBe('combat.levelUp');
+  });
+});
+
+describe('disconnect', () => {
+  it('returns to the connect state and clears the run', () => {
+    store().launchSandbox();
+    store().disconnect();
+    const state = store();
+
+    expect(state.connected).toBe(false);
+    expect(state.sandboxMode).toBe(false);
+    expect(state.dungeonSeed).toBeNull();
+    expect(state.activeMonster).toBeNull();
+    expect(state.combatLog).toHaveLength(0);
+    expect(state.currentRoomId).toBeNull();
+    expect(state.visitedRoomIds).toHaveLength(0);
+
+    const persisted = JSON.parse(localStorage.getItem(STORE_STORAGE_KEY) ?? '{}');
+    expect(persisted.state.connected).toBe(false);
+  });
+});
+
+describe('room tracking', () => {
+  it('starts at the first room and records visited rooms once', () => {
+    store().launchSandbox();
+    const seed = store().dungeonSeed;
+    const firstRoom = seed?.rooms[0]?.id;
+
+    expect(firstRoom).toBeDefined();
+    expect(store().currentRoomId).toBe(firstRoom);
+    expect(store().visitedRoomIds).toEqual([firstRoom]);
+
+    store().enterRoom('room-1');
+    expect(store().currentRoomId).toBe('room-1');
+    expect(store().visitedRoomIds).toContain('room-1');
+
+    store().enterRoom('room-1');
+    expect(store().visitedRoomIds.filter((id) => id === 'room-1')).toHaveLength(1);
   });
 });
 

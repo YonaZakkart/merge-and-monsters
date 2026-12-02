@@ -1,3 +1,5 @@
+import type { RepoTreeEntry } from '../shared/contracts';
+
 // ============================================================================
 // Weapon classes (based on repository primary language)
 // ============================================================================
@@ -66,6 +68,7 @@ export interface RepoData {
   commits: RawCommit[];
   mergedPrs: RawPr[];
   openIssues: RawIssue[];
+  tree: RepoTreeEntry[];
 }
 
 // ============================================================================
@@ -79,6 +82,7 @@ export interface HeroState {
   hp: number;
   maxHp: number;
   gold: number;
+  shards: number;
   weaponClass: WeaponClass;
 }
 

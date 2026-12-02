@@ -25,6 +25,7 @@ function buildHero(data: RepoData, processedIds: Set<string>): HeroState {
     hp: maxHp,
     maxHp,
     gold: 0,
+    shards: 0,
     weaponClass: deriveWeaponClass(data.primaryLanguage),
   };
 }

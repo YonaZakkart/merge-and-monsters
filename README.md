@@ -1,6 +1,6 @@
 # Merge & Monsters
 
-**Version 0.1.0**
+**Version 0.2.0**
 
 A browser-based retro pixel-art dungeon crawler RPG powered by live GitHub repository telemetry.
 
@@ -37,7 +37,44 @@ Enter a GitHub repository slug (`owner/repo`), `github.com/owner/repo`, or a ful
 
 ### Sandbox Mode
 
-Click **Launch Dungeon Sandbox** to play with a pre-configured mock repository. No GitHub account or internet connection required. Use the sandbox controls to simulate commits, PR merges, and issue closes.
+Click **Launch Dungeon Sandbox** to play with a pre-configured mock repository. No GitHub account or internet connection required. The sandbox controls drive the live dungeon: simulate commits and PR merges to damage the active boss and gain XP, or close an issue to advance to the next boss.
+
+![Interactive dungeon preview](docs/screenshots/04-dungeon.png)
+
+### Dungeon Controls
+
+The interactive dungeon is the default engine from v0.2. The v0.1 arena remains available at
+`http://localhost:5173/?engine=legacy`.
+
+| Input | Action |
+|-------|--------|
+| `WASD` / arrow keys | Move the hero in 8 directions |
+| `Space` | Attack in the facing direction |
+| `Shift` | Dash |
+| Walk into a door | Move to the connected room |
+| **Mute** / **Unmute** button | Toggle all synthesized SFX |
+
+Commit mobs chase and strike back. Dashing grants brief invulnerability, and defeating a mob awards
+XP, gold, and Code Shards. The HUD tracks all three. Enter the dungeon by connecting a repository
+or by launching the sandbox. The canvas must have focus for keyboard input; click it if the
+controls stop responding.
+
+![Combat against a commit mob](docs/screenshots/05-combat.png)
+
+### Boss Fights
+
+Each open issue becomes a boss in the final room. Bosses alternate a telegraphed charge lane and acid
+pools; at 50% HP they enter phase 2 with faster attacks, shorter telegraphs, and more pools. Dashing
+through a telegraph avoids the hit. Defeating the boss closes the issue and leaves a gold chest.
+
+![Issue boss in phase 2](docs/screenshots/06-boss.png)
+
+### Minimap
+
+The left panel maps the dungeon as a snake. Gold rooms are visited, the bright ring is the current
+room, the red node is the boss, and dark nodes are unexplored.
+
+![Dungeon minimap](docs/screenshots/07-minimap.png)
 
 ### Hero Progression
 
@@ -56,7 +93,7 @@ Click **Launch Dungeon Sandbox** to play with a pre-configured mock repository. 
 - Closing an issue defeats the active monster and awards gold
 - When no open issues remain, a repeatable Training Dummy takes its place
 
-### Controls
+### Interface Controls
 
 | Input | Action |
 |-------|--------|
@@ -87,6 +124,12 @@ pnpm test         # run tests
 pnpm test:watch   # run tests in watch mode
 ```
 
+Performance stress mode (30 extra mobs and an FPS counter):
+
+```text
+http://localhost:5173/?stress=30
+```
+
 ---
 
 ## Deploy
@@ -110,6 +153,14 @@ pnpm build
 - Web Audio API (synthesized SFX, zero audio files)
 - i18next (English + Spanish)
 - Biome (lint + format)
+
+---
+
+## Roadmap
+
+The planned path from the v0.1.0 prototype to the v1.0.0 action-RPG campaign is documented in
+[`docs/roadmap/README.md`](docs/roadmap/README.md). Work integrates on the `dev` branch; `main` only
+holds released versions.
 
 ---
 

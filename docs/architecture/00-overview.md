@@ -1,7 +1,9 @@
 # Architecture Overview — Merge & Monsters
 
-**Last updated**: 2025-01-27
+**Last updated**: 2026-12-01
 **Version**: 0.1.0
+**Status**: describes the shipped v0.1.0 system. The target platform for v0.2.0 onward is documented
+in `08-target-platform.md` and `09`–`13`.
 
 ---
 

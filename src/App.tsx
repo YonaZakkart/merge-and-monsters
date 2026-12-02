@@ -1,15 +1,25 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CombatLog } from './components/CombatLog';
 import { HeroHud } from './components/HeroHud';
+import { Minimap } from './components/Minimap';
 import { RepoConnectModal } from './components/RepoConnectModal';
 import { SandboxControls } from './components/SandboxControls';
 import { GameLoop } from './engine/GameLoop';
+import { startKaplayDungeon, stopKaplayDungeon } from './game-engine/KaplayDungeon';
 import { useGameStore } from './store/useGameStore';
+
+function isLegacyEngine(): boolean {
+  return new URLSearchParams(window.location.search).get('engine') === 'legacy';
+}
 
 function App() {
   const { t } = useTranslation();
   const connected = useGameStore((state) => state.connected);
+  const dungeonSeed = useGameStore((state) => state.dungeonSeed);
+  const disconnect = useGameStore((state) => state.disconnect);
+  const legacyEngine = isLegacyEngine();
+  const [engineError, setEngineError] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -26,6 +36,25 @@ function App() {
       GameLoop.render();
     };
 
+    if (!legacyEngine) {
+      if (!dungeonSeed) return;
+      const rect = container.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(rect.width));
+      canvas.height = Math.max(1, Math.round(rect.height));
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = Number(params.get('room'));
+      const initialRoom = Number.isInteger(roomParam) && roomParam >= 0 ? roomParam : 0;
+      const stressParam = Number(params.get('stress'));
+      const stressMobs =
+        Number.isInteger(stressParam) && stressParam > 0 ? Math.min(60, stressParam) : 0;
+      const started = startKaplayDungeon(canvas, dungeonSeed, initialRoom, stressMobs);
+      setEngineError(!started);
+      if (!started) return;
+      canvas.focus();
+      return () => stopKaplayDungeon();
+    }
+
+    setEngineError(false);
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(container);
@@ -36,17 +65,27 @@ function App() {
       observer.disconnect();
       GameLoop.stop();
     };
-  }, []);
+  }, [dungeonSeed, legacyEngine]);
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
-      <header className="border-b border-gold/30 px-4 py-3">
+      <header className="flex items-center justify-between border-b border-gold/30 px-4 py-3">
         <h1 className="text-xl font-bold text-gold">{t('app.title')}</h1>
+        {connected ? (
+          <button
+            type="button"
+            onClick={disconnect}
+            className="rounded border border-gold/40 px-3 py-1 text-xs text-gold hover:border-gold"
+          >
+            {t('app.changeRepo')}
+          </button>
+        ) : null}
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 p-4 lg:flex-row">
-        <aside className="shrink-0 lg:w-64">
+        <aside className="flex shrink-0 flex-col gap-4 lg:w-64">
           <HeroHud />
+          <Minimap />
         </aside>
 
         <section className="flex min-w-0 flex-1 flex-col gap-4">
@@ -58,8 +97,17 @@ function App() {
               ref={canvasRef}
               role="img"
               aria-label={t('app.canvasLabel')}
-              className="block h-full w-full"
+              tabIndex={0}
+              className="block h-full w-full focus:outline-none"
             />
+            {engineError ? (
+              <p
+                role="alert"
+                className="absolute inset-0 flex items-center justify-center bg-bg/90 p-4 text-center text-sm text-danger"
+              >
+                {t('app.engineError')}
+              </p>
+            ) : null}
           </div>
           <SandboxControls />
           <CombatLog />
