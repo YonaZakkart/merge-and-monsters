@@ -59,7 +59,7 @@ export function generateRoomLayout(
   const grid = floorGrid(width, height);
   const playerSpawn = { x: 2, y: Math.floor(height / 2) };
 
-  const pillarCount = 2 + Math.floor(rng() * 3);
+  const pillarCount = room.isBossRoom ? 0 : 2 + Math.floor(rng() * 3);
   for (let index = 0; index < pillarCount; index += 1) {
     const x = 4 + Math.floor(rng() * (width - 9));
     const y = 2 + Math.floor(rng() * (height - 4));

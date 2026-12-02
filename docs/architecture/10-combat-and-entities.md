@@ -122,12 +122,20 @@ Loot table bias:
 | `security` | Warden | 3 | Laser sweeps; shield phase; telegraphed cones |
 | No matching label | Mystery crawler | 2 | Generic dash and projectile patterns |
 
+Implemented patterns:
+
+- **Charge lane**: a 42 px lane from the boss to the player is telegraphed for 0.75 s in phase 1 and
+  0.55 s in phase 2, then deals 18 or 26 damage if the player is inside it. Dashing through avoids it.
+- **Acid pools**: three telegraph circles in phase 1 and five in phase 2 mark the player position and
+  nearby spots; after the telegraph, pools live for 3.2 s and tick 8 or 12 damage every 0.9 s.
+
 Rules:
 
-- Every attack is telegraphed on the floor for at least 600 ms.
-- Phase transitions are invulnerable but short.
+- Every attack is telegraphed on the floor for at least 550 ms.
+- Phase 2 starts at 50% HP: faster attacks, shorter telegraphs, more pools, and 0.7 s of immunity.
 - Boss HP uses `baseHp * (1 + 0.15 * min(ageDays, 60))`.
-- Defeat awards gold, a guaranteed item, and a Bestiary entry.
+- Defeat awards gold, a guaranteed item, and a Bestiary entry; the current build leaves a gold chest.
+- The boss room has no pillars so the patterns have room to resolve.
 - The boss bar appears only when the boss room door opens.
 
 ---
