@@ -61,6 +61,14 @@ controls stop responding.
 
 ![Combat against a commit mob](docs/screenshots/05-combat.png)
 
+### Boss Fights
+
+Each open issue becomes a boss in the final room. Bosses alternate a telegraphed charge lane and acid
+pools; at 50% HP they enter phase 2 with faster attacks, shorter telegraphs, and more pools. Dashing
+through a telegraph avoids the hit. Defeating the boss closes the issue and leaves a gold chest.
+
+![Issue boss in phase 2](docs/screenshots/06-boss.png)
+
 ### Hero Progression
 
 - Commits award XP based on diff size: `floor(25 * ln(1 + lines_changed)) + 50 * merged_prs`
