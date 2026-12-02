@@ -215,7 +215,7 @@ the version starts and are linked to the version epic.
 |-----|------|--------|--------|
 | 14 | `history/v0.2.0/14-docs-roadmap-v1.md` | `docs/0.2.0-roadmap-v1.0` | Merged |
 | 15 | `history/v0.2.0/15-feature-interactive-core.md` | `feature/0.2.0-interactive-core` | Merged |
-| 16 | `history/v0.2.0/16-fix-kaplay-default.md` | `fix/0.2.0-kaplay-default` | Ready for PR |
+| 16 | `history/v0.2.0/16-fix-kaplay-default.md` | `fix/0.2.0-kaplay-default` | PR Open |
 
 ---
 
