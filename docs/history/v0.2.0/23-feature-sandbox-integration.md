@@ -1,7 +1,7 @@
 # 23 — feature/0.2.0-sandbox-integration
 
 **Branch**: `feature/0.2.0-sandbox-integration`
-**Status**: PR Open
+**Status**: Merged
 **PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/39
 **Owner**: Y
 **Version**: 0.2.0
