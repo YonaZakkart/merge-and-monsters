@@ -141,6 +141,7 @@ function buildRoom(
 ): void {
   const room = seed.rooms[roomIndex] ?? seed.rooms[0];
   if (!room) return;
+  readGameState().enterRoom(room.id);
 
   const doorLinks = doorLinksFor(seed, roomIndex);
   const layout = generateRoomLayout(seed.seed, room, undefined, undefined, doorLinks);

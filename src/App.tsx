@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CombatLog } from './components/CombatLog';
 import { HeroHud } from './components/HeroHud';
+import { Minimap } from './components/Minimap';
 import { RepoConnectModal } from './components/RepoConnectModal';
 import { SandboxControls } from './components/SandboxControls';
 import { GameLoop } from './engine/GameLoop';
@@ -68,8 +69,9 @@ function App() {
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 p-4 lg:flex-row">
-        <aside className="shrink-0 lg:w-64">
+        <aside className="flex shrink-0 flex-col gap-4 lg:w-64">
           <HeroHud />
+          <Minimap />
         </aside>
 
         <section className="flex min-w-0 flex-1 flex-col gap-4">
