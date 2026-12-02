@@ -15,6 +15,7 @@ import {
 } from './combat/boss';
 import { doorLinksFor, entrySideFor } from './generation/doors';
 import { doorSpawn, generateRoomLayout } from './generation/rooms';
+import { createStressMobs, stressSpawnPoints } from './generation/stress';
 
 const TILE = 32;
 const PLAYER_SPEED = 150;
@@ -89,6 +90,7 @@ interface EngineState {
   game: Kaplay | null;
   canvas: HTMLCanvasElement | null;
   seed: DungeonSeed | null;
+  stressMobs: number;
 }
 
 const globalScope = globalThis as unknown as { __mergeAndMonstersEngine?: EngineState };
@@ -96,6 +98,7 @@ const engineState: EngineState = globalScope.__mergeAndMonstersEngine ?? {
   game: null,
   canvas: null,
   seed: null,
+  stressMobs: 0,
 };
 globalScope.__mergeAndMonstersEngine = engineState;
 
@@ -106,38 +109,37 @@ function floatingText(k: Kaplay, x: number, y: number, text: string, color: stri
 
 function addWalls(k: Kaplay, tiles: string[]): void {
   tiles.forEach((row, y) => {
-    row.split('').forEach((tile, x) => {
-      if (tile !== '#') return;
-      k.add([
-        k.rect(TILE, TILE),
-        k.pos(x * TILE, y * TILE),
-        k.color('#2A2A33'),
-        k.area(),
-        k.body({ isStatic: true }),
-      ]);
-    });
+    let runStart = -1;
+    for (let x = 0; x <= row.length; x += 1) {
+      const isWall = row[x] === '#';
+      if (isWall && runStart === -1) runStart = x;
+      if (!isWall && runStart !== -1) {
+        const length = x - runStart;
+        k.add([
+          k.rect(length * TILE, TILE),
+          k.pos(runStart * TILE, y * TILE),
+          k.color('#2A2A33'),
+          k.area(),
+          k.body({ isStatic: true }),
+        ]);
+        runStart = -1;
+      }
+    }
   });
 }
 
 function addFloor(k: Kaplay, biome: Biome, tiles: string[]): void {
-  const color = FLOOR_COLORS[biome];
-  tiles.forEach((row, y) => {
-    row.split('').forEach((tile, x) => {
-      if (tile === '#') return;
-      k.add([
-        k.rect(TILE, TILE),
-        k.pos(x * TILE, y * TILE),
-        k.color((x + y) % 2 === 0 ? color : '#101015'),
-      ]);
-    });
-  });
+  const width = tiles[0]?.length ?? 0;
+  const height = tiles.length;
+  k.add([k.rect(width * TILE, height * TILE), k.pos(0, 0), k.color(FLOOR_COLORS[biome])]);
 }
 
 function buildRoom(
   k: Kaplay,
   seed: DungeonSeed,
   roomIndex: number,
-  fromRoomId: string | null = null
+  fromRoomId: string | null = null,
+  stressMobs = 0
 ): void {
   const room = seed.rooms[roomIndex] ?? seed.rooms[0];
   if (!room) return;
@@ -174,18 +176,29 @@ function buildRoom(
   ]);
 
   const mobs: MobState[] = [];
-  room.mobs.forEach((blueprint, index) => {
-    const spawn = layout.mobSpawns[index];
-    if (!spawn) return;
+  const spawnMob = (blueprint: EnemyBlueprint, x: number, y: number) => {
     const object = k.add([
       k.rect(blueprint.size, blueprint.size),
-      k.pos(spawn.x * TILE + TILE / 2, spawn.y * TILE + TILE / 2),
+      k.pos(x, y),
       k.color(blueprint.kind === 'commit' ? '#6E6E78' : '#8B5A2B'),
       k.area(),
       k.body(),
     ]);
     mobs.push({ object, blueprint, hp: blueprint.hp, attackCooldown: 0 });
+  };
+
+  room.mobs.forEach((blueprint, index) => {
+    const spawn = layout.mobSpawns[index];
+    if (spawn) spawnMob(blueprint, spawn.x * TILE + TILE / 2, spawn.y * TILE + TILE / 2);
   });
+
+  if (stressMobs > 0) {
+    const points = stressSpawnPoints(stressMobs, layout.width, layout.height);
+    createStressMobs(stressMobs).forEach((blueprint, index) => {
+      const point = points[index];
+      if (point) spawnMob(blueprint, point.x * TILE + TILE / 2, point.y * TILE + TILE / 2);
+    });
+  }
 
   let bossObject: KaplayObject | null = null;
   let bossHp = 0;
@@ -245,6 +258,13 @@ function buildRoom(
     k.color('#8A8A8A'),
     k.fixed(),
   ]);
+
+  const fpsLabel =
+    stressMobs > 0
+      ? k.add([k.text('FPS --', { size: 10 }), k.pos(10, 44), k.color('#8A8A8A'), k.fixed()])
+      : null;
+  let fpsFrames = 0;
+  let fpsElapsed = 0;
 
   let facing = k.vec2(1, 0);
   let dashCooldown = 0;
@@ -437,6 +457,18 @@ function buildRoom(
     }
 
     if (readGameState().attacking) readGameState().setAttacking(false);
+
+    if (fpsLabel) {
+      fpsFrames += 1;
+      fpsElapsed += k.dt();
+      if (fpsElapsed >= 0.5) {
+        const fps = Math.round(fpsFrames / fpsElapsed);
+        setObjectText(fpsLabel, `FPS ${fps}`);
+        (globalThis as unknown as { __mmFps?: number }).__mmFps = fps;
+        fpsFrames = 0;
+        fpsElapsed = 0;
+      }
+    }
 
     hitStop = Math.max(0, hitStop - k.dt());
     dashCooldown = Math.max(0, dashCooldown - k.dt());
@@ -656,9 +688,11 @@ function buildRoom(
 export function startKaplayDungeon(
   canvas: HTMLCanvasElement,
   seed: DungeonSeed,
-  initialRoom = 0
+  initialRoom = 0,
+  stressMobs = 0
 ): boolean {
   engineState.seed = seed;
+  engineState.stressMobs = stressMobs;
 
   if (engineState.game) {
     if (engineState.canvas !== canvas) return false;
@@ -683,7 +717,7 @@ export function startKaplayDungeon(
     k.scene('idle', () => {});
     k.scene('dungeon', (index = 0, fromRoomId: string | null = null) => {
       if (!engineState.seed) return;
-      buildRoom(k, engineState.seed, index, fromRoomId);
+      buildRoom(k, engineState.seed, index, fromRoomId, engineState.stressMobs);
     });
     k.go('dungeon', initialRoom);
     return true;

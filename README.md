@@ -124,6 +124,12 @@ pnpm test         # run tests
 pnpm test:watch   # run tests in watch mode
 ```
 
+Performance stress mode (30 extra mobs and an FPS counter):
+
+```text
+http://localhost:5173/?stress=30
+```
+
 ---
 
 ## Deploy

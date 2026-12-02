@@ -204,6 +204,9 @@ The engine never writes to the store directly; it emits events through the bridg
 | Draw calls | Culled to the camera view |
 | GC pauses | No allocations in the hot loop; use object pools |
 
+Measured in headless Chromium with software WebGL: **60 FPS with 30 stress mobs** after merging wall
+runs into single static bodies and drawing the floor as one rectangle. Use `?stress=30` to reproduce.
+
 ---
 
 ## 13. References

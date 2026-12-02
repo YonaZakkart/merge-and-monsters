@@ -223,6 +223,7 @@ the version starts and are linked to the version epic.
 | 21 | `history/v0.2.0/21-feature-boss-patterns.md` | `feature/0.2.0-boss-patterns` | Merged |
 | 22 | `history/v0.2.0/22-feature-minimap.md` | `feature/0.2.0-minimap` | Merged |
 | 23 | `history/v0.2.0/23-feature-sandbox-integration.md` | `feature/0.2.0-sandbox-integration` | Merged |
+| 24 | `history/v0.2.0/24-feature-performance.md` | `feature/0.2.0-performance` | PR Open |
 
 ---
 
@@ -281,3 +282,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-01 | R21 completed T19: boss charge and acid-pool telegraphs, phase 2 at 50% HP, immunity window, defeat chest, pillar-free boss rooms, and `?room=` debug entry. |
 | 2026-12-01 | R22 completed T20: room tracking in the store, `enterRoom`, snake minimap with visited/current/boss states, HUD placement, locales, and tests. |
 | 2026-12-01 | R23 completed T21: `damageActiveMonster`, store-driven boss HP, next-issue rebuild, event draining, sandbox button re-enable, and gotcha 1002. |
+| 2026-12-01 | R24 completed T22: stress mode, FPS counter, merged wall runs, single floor rectangle, Kaplay chunk split, 60 FPS with 30 mobs, and 164 tests. |
