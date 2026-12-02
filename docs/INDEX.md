@@ -224,7 +224,7 @@ the version starts and are linked to the version epic.
 | 22 | `history/v0.2.0/22-feature-minimap.md` | `feature/0.2.0-minimap` | Merged |
 | 23 | `history/v0.2.0/23-feature-sandbox-integration.md` | `feature/0.2.0-sandbox-integration` | Merged |
 | 24 | `history/v0.2.0/24-feature-performance.md` | `feature/0.2.0-performance` | Merged |
-| 25 | `history/v0.2.0/25-fix-leave-sandbox.md` | `fix/0.2.0-leave-sandbox` | Ready for PR |
+| 25 | `history/v0.2.0/25-fix-leave-sandbox.md` | `fix/0.2.0-leave-sandbox` | PR Open |
 
 ---
 
