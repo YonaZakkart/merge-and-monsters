@@ -74,4 +74,5 @@ export interface DungeonSeed {
   seed: string;
   rooms: RoomSeed[];
   boss: BossSeed | null;
+  allies?: number;
 }

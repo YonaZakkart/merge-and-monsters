@@ -98,10 +98,15 @@ The three skills are the identity of the game. They are Git concepts with a phys
 |------|--------|-------|
 | T41 | Completed | GitHub login/avatar as hero; repository dropdown |
 | T42 | Completed | Explore any `owner/repo` or URL |
-| T45 | In Progress | Account header and modal layout done; final responsive pass pending |
-| T43 | Pending | Hero level from repository health |
-| T44 | Pending | Developer passives |
-| T33–T40 | Pending | Stats, skills, forge, inventory, allies |
+| T43 | Completed | Hero level derived from repository health |
+| T44 | Completed | XP, gold, defense, and max HP passives |
+| T33 | Completed | Forge stats paid with Code Shards |
+| T34 | Completed | Energy and skill cooldowns |
+| T35–T37 | Completed | Git Revert, Force Push, Cherry-Pick |
+| T38 | Completed | Forge/stat panel; item slots deferred |
+| T39 | Completed | Co-authored commits spawn boss allies |
+| T40 | Completed | Typecheck, tests, build |
+| T45 | Completed | Account header, forge/skill panels, responsive layout |
 
 ## 6. Skill Specification
 

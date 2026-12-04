@@ -35,7 +35,13 @@
     "unmute": "Unmute",
     "shards": "Code Shards",
     "minimap": "Minimap",
-    "minimapLabel": "Dungeon minimap"
+    "minimapLabel": "Dungeon minimap",
+    "forge": "Forge",
+    "damage": "Damage",
+    "attackSpeed": "Attack Speed",
+    "defense": "Defense",
+    "energy": "Energy",
+    "skills": "Skills"
   },
   "combat": {
     "heroAttacks": "{{hero}} attacks {{monster}} for {{damage}} damage.",
@@ -75,5 +81,10 @@
     "debtSlime": "Debt Slime",
     "mysteryCrawler": "Mystery Crawler",
     "trainingDummy": "Training Dummy"
+  },
+  "skill": {
+    "revert": "Git Revert",
+    "forcePush": "Force Push",
+    "cherryPick": "Cherry-Pick"
   }
 }
