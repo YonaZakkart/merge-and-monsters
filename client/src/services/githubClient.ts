@@ -198,6 +198,8 @@ async function fetchMergedPrs(
             merged_at: pr.merged_at,
             user: { login: pr.user?.login ?? 'ghost' },
             labels: mapLabels(pr.labels),
+            baseRef: pr.base?.ref,
+            headRef: pr.head?.ref,
           })),
       };
     }
@@ -491,6 +493,8 @@ export function getSandboxData(): RepoData {
         labels: [{ name: 'feature' }],
         draft: false,
         mergeable: true,
+        baseRef: 'main',
+        headRef: 'feature/elite-gate',
       },
       {
         id: 4804,
@@ -501,6 +505,8 @@ export function getSandboxData(): RepoData {
         labels: [{ name: 'chore' }],
         draft: false,
         mergeable: false,
+        baseRef: 'main',
+        headRef: 'chore/store-refactor',
       },
     ],
     mergedPrs: [
@@ -511,6 +517,8 @@ export function getSandboxData(): RepoData {
         merged_at: isoDaysAgo(4),
         user: { login: 'sandbox-dev' },
         labels: [{ name: 'feature' }],
+        baseRef: 'main',
+        headRef: 'feature/renderer',
       },
       {
         id: 4802,
@@ -519,6 +527,8 @@ export function getSandboxData(): RepoData {
         merged_at: isoDaysAgo(6),
         user: { login: 'sandbox-ops' },
         labels: [{ name: 'enhancement' }],
+        baseRef: 'main',
+        headRef: 'fix/i18n-fallback',
       },
     ],
     openIssues: [

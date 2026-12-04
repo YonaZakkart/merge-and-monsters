@@ -27,6 +27,16 @@ export interface DungeonInput {
   openPrs?: RawPr[] | undefined;
 }
 
+/** Map a branch name to a technical-debt biome. */
+export function biomeForBranch(branch: string): Biome {
+  const name = branch.toLowerCase();
+  if (/(fix|hotfix|bug)/.test(name)) return 'caves';
+  if (/(refactor|chore|deps|build)/.test(name)) return 'swamp';
+  if (/(test|spec)/.test(name)) return 'wasteland';
+  if (/(docs?|documentation)/.test(name)) return 'archives';
+  return 'source';
+}
+
 /** Map a top-level repository folder to a dungeon biome. */
 export function biomeForPath(path: string): Biome {
   const normalized = path.replace(/^\.\//, '').replace(/\/+$/, '').toLowerCase();
@@ -168,7 +178,9 @@ function distributePullRequests(
   if (hosts.length === 0) return;
 
   openPrs.forEach((pr, index) => {
-    const room = hosts[index % hosts.length];
+    const room =
+      hosts.find((candidate) => candidate.sourcePath === pr.headRef) ??
+      hosts[index % hosts.length];
     if (!room) return;
     if (pr.mergeable === false) {
       room.traps = (room.traps ?? 0) + 1;
@@ -178,7 +190,9 @@ function distributePullRequests(
   });
 
   mergedPrs.forEach((pr, index) => {
-    const room = hosts[index % hosts.length];
+    const room =
+      hosts.find((candidate) => candidate.sourcePath === pr.headRef) ??
+      hosts[index % hosts.length];
     if (!room || room.loot) return;
     room.loot = {
       id: `loot:${pr.number}`,
@@ -189,7 +203,24 @@ function distributePullRequests(
   });
 }
 
-function connectRooms(rooms: RoomSeed[]): void {
+function connectRooms(rooms: RoomSeed[], star: boolean): void {
+  if (star) {
+    const hub = rooms[0];
+    if (!hub) return;
+    for (const room of rooms.slice(1)) {
+      if (room.isBossRoom) continue;
+      hub.connections = [...new Set([...hub.connections, room.id])];
+      room.connections = [...new Set([...room.connections, hub.id])];
+    }
+    const boss = rooms.at(-1);
+    const lastBranch = rooms.at(-2);
+    if (boss?.isBossRoom && lastBranch) {
+      boss.connections = [...new Set([...boss.connections, lastBranch.id])];
+      lastBranch.connections = [...new Set([...lastBranch.connections, boss.id])];
+    }
+    return;
+  }
+
   rooms.forEach((room, index) => {
     const previous = rooms[index - 1];
     const next = rooms[index + 1];
@@ -223,12 +254,20 @@ export function buildDungeonSeed(input: DungeonInput): DungeonSeed {
   );
   const rng = createRng(seedNumber);
 
-  const folders = topLevelFolders(tree).slice(0, MAX_FOLDER_ROOMS);
+  const branchNames = [
+    ...new Set(
+      [...(openPrs ?? []), ...(mergedPrs ?? [])]
+        .map((pr) => pr.headRef)
+        .filter((branch): branch is string => Boolean(branch))
+    ),
+  ].slice(0, MAX_FOLDER_ROOMS);
+  const useBranches = branchNames.length > 0;
+  const folders = useBranches ? branchNames : topLevelFolders(tree).slice(0, MAX_FOLDER_ROOMS);
   const rooms: RoomSeed[] = [
     {
       id: 'room-0',
       biome: 'source',
-      sourcePath: '.',
+      sourcePath: useBranches ? 'main' : '.',
       difficulty: 1,
       connections: [],
       mobs: [],
@@ -239,7 +278,7 @@ export function buildDungeonSeed(input: DungeonInput): DungeonSeed {
   folders.forEach((path, index) => {
     rooms.push({
       id: `room-${index + 1}`,
-      biome: biomeForPath(path),
+      biome: useBranches ? biomeForBranch(path) : biomeForPath(path),
       sourcePath: path,
       difficulty: clamp(1 + Math.floor(rng() * 3), 1, 10),
       connections: [],
@@ -279,7 +318,7 @@ export function buildDungeonSeed(input: DungeonInput): DungeonSeed {
 
   distributeMobs(rooms, commits, repo);
   distributePullRequests(rooms, openPrs ?? [], mergedPrs ?? []);
-  connectRooms(rooms);
+  connectRooms(rooms, useBranches);
 
   return {
     id: `${repo}@${ref}`,
