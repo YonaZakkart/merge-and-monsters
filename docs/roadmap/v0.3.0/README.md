@@ -2,7 +2,7 @@
 
 **Version**: 0.3.0
 **Theme**: Full Telemetry, Pull Requests, OAuth, and Deployment
-**Status**: Planned
+**Status**: Released
 **Epic issue**: [#15](https://github.com/YonaZakkart/merge-and-monsters/issues/15)
 **Depends on**: 0.2.0
 **Integration branch**: `dev`
@@ -87,6 +87,21 @@ The server also unlocks:
 | T32 | E2E, security, and docs | `security`, `docs` | T26–T31 | OAuth e2e, token audit, rate-limit test, deployment runbook |
 
 ---
+
+### 5.1 Progress
+
+| Task | Status | Notes |
+|------|--------|-------|
+| T23 | Completed | pnpm workspace with `client/`, `server/`, `shared/` |
+| T24 | Completed | Hono health, OAuth routes, static serving, SPA fallback |
+| T25 | Completed | Prisma schema, initial migration, Docker PostgreSQL |
+| T26 | Completed | OAuth login/callback/logout, sessions, token encryption |
+| T27 | Completed | Server-side ETag cache and rate limiting |
+| T28 | Completed | Open PR elites, merged PR loot, dirty PR traps |
+| T29 | Completed | Boss archetype modifiers by label |
+| T30 | Completed | Issue age already scales boss HP; profiles tune behavior |
+| T31 | In Progress | Deployment guide and `private/despliegue.md` |
+| T32 | In Progress | Final e2e, security, and release regression |
 
 ## 6. Pull Request Mapping
 

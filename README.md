@@ -1,6 +1,6 @@
 # Merge & Monsters
 
-**Version 0.2.0**
+**Version 0.3.0**
 
 A browser-based retro pixel-art dungeon crawler RPG powered by live GitHub repository telemetry.
 
@@ -20,10 +20,15 @@ Requires [Node.js](https://nodejs.org) 18+ and [pnpm](https://pnpm.io) 10.
 git clone https://github.com/YonaZakkart/merge-and-monsters
 cd merge-and-monsters
 pnpm install
+docker compose up -d postgres
+cp .env.example .env
+# Fill DATABASE_URL, APP_URL, GitHub OAuth credentials, and secrets.
+pnpm --filter @mm/server prisma migrate dev
 pnpm dev
 ```
 
-Open `http://localhost:5173`.
+Open `http://localhost:5173`. Register `http://localhost:3000/api/auth/callback` in your GitHub OAuth
+App to use **Sign in with GitHub**. The sandbox works without OAuth.
 
 ---
 
@@ -115,13 +120,16 @@ The HUD stacks above the viewport, sandbox controls, and combat log on narrow sc
 ## Development
 
 ```bash
-pnpm dev          # development server
-pnpm build        # production build
-pnpm preview      # serve the production build
-pnpm typecheck    # TypeScript type check
+pnpm dev                    # client + server
+pnpm dev:client             # Vite only
+pnpm dev:server             # Hono only
+pnpm build                  # client and server
+pnpm start                  # serve the production build
+pnpm typecheck              # all workspaces
 pnpm biome check --write .  # lint and format
-pnpm test         # run tests
-pnpm test:watch   # run tests in watch mode
+pnpm test                   # client and server tests
+docker compose up -d postgres
+pnpm --filter @mm/server prisma migrate dev
 ```
 
 Performance stress mode (30 extra mobs and an FPS counter):
@@ -145,13 +153,13 @@ pnpm build
 
 ## Stack
 
-- Vite + React 19 + TypeScript (strict)
-- Tailwind CSS
-- Zustand (state)
+- Vite + React 19 + TypeScript (strict) client
+- Hono + Node.js server
+- Prisma + PostgreSQL (OAuth, sessions, ETag cache)
+- Tailwind CSS, Zustand, i18next
+- Kaplay (60 FPS renderer)
 - @octokit/rest (GitHub API)
-- HTML5 Canvas (60 FPS renderer)
 - Web Audio API (synthesized SFX, zero audio files)
-- i18next (English + Spanish)
 - Biome (lint + format)
 
 ---

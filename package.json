@@ -1,47 +1,20 @@
 {
   "name": "merge-and-monsters",
-  "version": "0.2.0",
-  "type": "module",
+  "version": "0.3.0",
   "private": true,
   "packageManager": "pnpm@10.8.0",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "lint": "biome check src/",
-    "lint:fix": "biome check --write src/",
-    "format": "biome format --write src/",
-    "test": "vitest run",
-    "test:watch": "vitest"
-  },
-  "dependencies": {
-    "@octokit/rest": "^21.0.2",
-    "i18next": "^24.0.0",
-    "kaplay": "3001.0.19",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-i18next": "^15.0.0",
-    "zustand": "^5.0.0"
+    "dev": "pnpm --parallel --filter @mm/client --filter @mm/server dev",
+    "dev:client": "pnpm --filter @mm/client dev",
+    "dev:server": "pnpm --filter @mm/server dev",
+    "build": "pnpm --filter @mm/client build && pnpm --filter @mm/server build",
+    "start": "node server/dist/index.js",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @mm/client test && pnpm --filter @mm/server test",
+    "lint": "biome check ."
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.9.4",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.0.1",
-    "@testing-library/user-event": "^14.5.2",
-    "@types/node": "^22.10.6",
-    "@types/react": "^19.0.7",
-    "@types/react-dom": "^19.0.3",
-    "@vitejs/plugin-react": "^4.3.4",
-    "autoprefixer": "^10.4.20",
-    "date-fns": "^4.1.0",
-    "fake-indexeddb": "^5.0.0",
-    "jsdom": "^26.0.0",
-    "postcss": "^8.5.3",
-    "tailwindcss": "^3.4.17",
-    "typescript": "^5.7.3",
-    "vite": "^6.1.0",
-    "vitest": "^3.0.5"
+    "@biomejs/biome": "^1.9.4"
   },
   "engines": {
     "node": ">=18.0.0"

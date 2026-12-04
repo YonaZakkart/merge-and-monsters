@@ -43,7 +43,7 @@ Root scripts:
 ```json
 {
   "scripts": {
-    "build": "pnpm --filter shared build && pnpm --filter client build && pnpm --filter server build",
+    "build": "pnpm --filter @mm/client build && pnpm --filter @mm/server build",
     "start": "node server/dist/index.js",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
@@ -64,9 +64,9 @@ Root scripts:
 ```bash
 docker compose up -d postgres
 pnpm install
-pnpm --filter server prisma migrate dev
-pnpm --filter server dev     # :3000
-pnpm --filter client dev     # :5173, proxies /api -> :3000
+pnpm --filter @mm/server prisma migrate dev
+pnpm --filter @mm/server dev     # :3000
+pnpm --filter @mm/client dev     # :5173, proxies /api -> :3000
 ```
 
 `vite.config.ts`:
