@@ -1,6 +1,6 @@
 # Merge & Monsters
 
-**Version 0.6.1**
+**Version 0.6.2**
 
 ![Merge & Monsters banner](docs/screenshots/banner.png)
 

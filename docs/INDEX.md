@@ -2,8 +2,8 @@
 
 **Project**: Merge & Monsters
 **Last updated**: 2026-12-01
-**Stable version**: `0.6.1` (released)
-**In development**: `0.8.0` (planned)
+**Stable version**: `0.6.2` (released)
+**In development**: `0.7.0` (planned)
 **Branches**: `main` (released versions) and `dev` (integration)
 
 > Entry point for agents: `.kiro/steering/agents.md`. Work conventions: `.kiro/steering/conventions.md`.
@@ -32,14 +32,14 @@ docs/
 │   ├── v0.4.0/               # planned
 │   ├── v0.5.0/               # planned
 │   ├── v0.6.0/               # planned
-│   ├── v0.8.0/               # planned
+│   ├── v0.7.0/               # planned
 │   └── v1.0.0/               # planned
 ├── architecture/             # how the system works today and the target platform
 ├── adr/                      # technical decisions, one folder per version
 │   ├── v0.1.0/               # 01-06
 │   ├── v0.2.0/               # 07-09
 │   ├── v0.3.0/               # 10-12
-│   └── v0.8.0/               # 13
+│   └── v0.7.0/               # 13
 ├── process/                  # issue and label conventions
 ├── tasks/                    # executable work with checklists
 │   └── v0.1.0/               # tasks for version 0.1.0
@@ -115,11 +115,11 @@ docs/
 | 11 | `adr/v0.3.0/11-github-oauth-sessions.md` | GitHub OAuth with server-side sessions | Accepted |
 | 12 | `adr/v0.3.0/12-prisma-postgres.md` | Prisma and PostgreSQL for persistence | Accepted |
 
-### Version `0.8.0` — `adr/v0.8.0/`
+### Version `0.7.0` — `adr/v0.7.0/`
 
 | No. | File | Decision | Status |
 |-----|------|----------|--------|
-| 13 | `adr/v0.8.0/13-realtime-sse.md` | SSE first for realtime events | Accepted |
+| 13 | `adr/v0.7.0/13-realtime-sse.md` | SSE first for realtime events | Accepted |
 
 ---
 
@@ -138,7 +138,7 @@ tracking.
 | 0.4.0 | RPG progression, account UX, Git skills, inventory | Released | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
 | 0.5.0 | Repository graph and technical-debt biomes | Released | [#58](https://github.com/YonaZakkart/merge-and-monsters/issues/58) |
 | 0.6.0 | Multi-repo persistence, bestiary, audio | Released | [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17) |
-| 0.8.0 | Live sync with webhooks and CI/CD events | Planned | [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18) |
+| 0.7.0 | Live sync with webhooks and CI/CD events | Planned | [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18) |
 | 1.0.0 | Campaign, polish, and profile card | Planned | [#19](https://github.com/YonaZakkart/merge-and-monsters/issues/19) |
 
 ### Version `0.1.0` — `roadmap/v0.1.0/`
@@ -218,6 +218,7 @@ the version starts and are linked to the version epic.
 | 37 | `history/v0.6.0/37-feature-persistence-bestiary.md` | `feat/0.6.0-persistence-bestiary` | Merged |
 | 38 | `history/v0.6.0/38-chore-release-0.6.0.md` | `chore/release-0.6.0` | Merged |
 | 39 | `history/v0.6.0/39-fix-map-fidelity.md` | `fix/0.6.1-map-fidelity` | Merged |
+| 40 | `history/v0.6.0/40-fix-room-flow.md` | `fix/0.6.2-room-flow` | Merged |
 
 ### Version `0.5.0` — `history/v0.5.0/`
 
@@ -336,3 +337,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-04 | R37 added HeroProfile/BestiaryEntry persistence, progress API, Bestiary panel, and chiptune music. |
 | 2026-12-04 | R38 released `0.6.0`: version bump, README/docs, tag `v0.6.0`, and GitHub Release. |
 | 2026-12-04 | R39 fixed map fidelity: branch/PR graph edges, progressive minimap discovery, and one mob per branch commit (30 commits → 30 mobs). Released `0.6.1`. |
+| 2026-12-04 | R40 made branch rooms a continuous chain with guaranteed doors and fallback mobs; added the repository banner; next milestone corrected to `0.7.0`. Released `0.6.2`. |
