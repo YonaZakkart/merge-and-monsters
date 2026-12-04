@@ -65,6 +65,8 @@ export interface RawIssue {
 export interface RepoData {
   slug: string;
   primaryLanguage: string | null;
+  defaultBranch?: string;
+  branchCommits?: Record<string, number>;
   openIssueCount: number;
   closedIssueCount: number;
   hasReadme: boolean;

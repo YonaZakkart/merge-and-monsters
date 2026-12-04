@@ -2,7 +2,7 @@
 
 **Project**: Merge & Monsters
 **Last updated**: 2026-12-01
-**Stable version**: `0.6.0` (released)
+**Stable version**: `0.6.1` (released)
 **In development**: `0.8.0` (planned)
 **Branches**: `main` (released versions) and `dev` (integration)
 
@@ -217,6 +217,7 @@ the version starts and are linked to the version epic.
 |-----|------|--------|--------|
 | 37 | `history/v0.6.0/37-feature-persistence-bestiary.md` | `feat/0.6.0-persistence-bestiary` | Merged |
 | 38 | `history/v0.6.0/38-chore-release-0.6.0.md` | `chore/release-0.6.0` | Merged |
+| 39 | `history/v0.6.0/39-fix-map-fidelity.md` | `fix/0.6.1-map-fidelity` | Merged |
 
 ### Version `0.5.0` — `history/v0.5.0/`
 
@@ -334,3 +335,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-04 | R36 released `0.5.0`: version bump, README/docs, tag `v0.5.0`, and GitHub Release. |
 | 2026-12-04 | R37 added HeroProfile/BestiaryEntry persistence, progress API, Bestiary panel, and chiptune music. |
 | 2026-12-04 | R38 released `0.6.0`: version bump, README/docs, tag `v0.6.0`, and GitHub Release. |
+| 2026-12-04 | R39 fixed map fidelity: branch/PR graph edges, progressive minimap discovery, and one mob per branch commit (30 commits → 30 mobs). Released `0.6.1`. |

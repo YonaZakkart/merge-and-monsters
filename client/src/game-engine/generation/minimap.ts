@@ -23,55 +23,81 @@ export interface MinimapLayout {
   edges: MinimapEdge[];
 }
 
-const COLUMNS = 2;
-const SPACING_X = 44;
-const SPACING_Y = 34;
+const SPACING_X = 40;
+const SPACING_Y = 28;
 const PADDING = 16;
 
-/**
- * Lay out the room graph as a compact snake: two columns, alternating direction
- * per row. The graph is a spine with at most one branch, so a snake keeps every
- * room visible in a narrow HUD panel.
- */
+/** Lay out rooms by BFS depth from the hub, so branch chains look like the repository graph. */
 export function buildMinimapLayout(seed: DungeonSeed): MinimapLayout {
-  const nodes = seed.rooms.map((room, index) => {
-    const row = Math.floor(index / COLUMNS);
-    const column = index % COLUMNS;
-    const x = PADDING + (row % 2 === 0 ? column : COLUMNS - 1 - column) * SPACING_X;
-    const y = PADDING + row * SPACING_Y;
-    return { id: room.id, x, y, isBoss: room.isBossRoom };
-  });
-
+  const nodes: MinimapNode[] = seed.rooms.map((room) => ({
+    id: room.id,
+    x: 0,
+    y: 0,
+    isBoss: room.isBossRoom,
+  }));
   const byId = new Map(nodes.map((node) => [node.id, node]));
+  const adjacency = new Map<string, string[]>();
+
+  for (const room of seed.rooms) {
+    const links = new Set<string>();
+    for (const target of room.connections) links.add(target);
+    adjacency.set(room.id, [...links]);
+  }
+
+  const depth = new Map<string, number>();
+  const hub = seed.rooms[0]?.id;
+  if (hub) {
+    depth.set(hub, 0);
+    const queue = [hub];
+    while (queue.length > 0) {
+      const current = queue.shift();
+      if (!current) break;
+      for (const next of adjacency.get(current) ?? []) {
+        if (depth.has(next)) continue;
+        depth.set(next, (depth.get(current) ?? 0) + 1);
+        queue.push(next);
+      }
+    }
+  }
+
+  const groups = new Map<number, string[]>();
+  for (const node of nodes) {
+    const level = depth.get(node.id) ?? 0;
+    const group = groups.get(level) ?? [];
+    group.push(node.id);
+    groups.set(level, group);
+  }
+
+  for (const [level, ids] of groups) {
+    ids.forEach((id, row) => {
+      const node = byId.get(id);
+      if (!node) return;
+      node.x = PADDING + level * SPACING_X;
+      node.y = PADDING + row * SPACING_Y;
+    });
+  }
+
+  const maxDepth = Math.max(0, ...groups.keys());
+  const maxRows = Math.max(1, ...[...groups.values()].map((group) => group.length));
   const seen = new Set<string>();
   const edges: MinimapEdge[] = [];
 
   for (const room of seed.rooms) {
     const from = byId.get(room.id);
     if (!from) continue;
-
-    for (const targetId of room.connections) {
-      const to = byId.get(targetId);
+    for (const target of room.connections) {
+      const to = byId.get(target);
       if (!to) continue;
-
-      const key = [room.id, targetId].sort().join('|');
+      const key = [room.id, target].sort().join('|');
       if (seen.has(key)) continue;
       seen.add(key);
-      edges.push({
-        from: room.id,
-        to: targetId,
-        x1: from.x,
-        y1: from.y,
-        x2: to.x,
-        y2: to.y,
-      });
+      edges.push({ from: room.id, to: target, x1: from.x, y1: from.y, x2: to.x, y2: to.y });
     }
   }
 
-  const rows = Math.max(1, Math.ceil(seed.rooms.length / COLUMNS));
   return {
-    width: PADDING * 2 + SPACING_X,
-    height: PADDING * 2 + (rows - 1) * SPACING_Y,
+    width: PADDING * 2 + maxDepth * SPACING_X,
+    height: PADDING * 2 + (maxRows - 1) * SPACING_Y,
     nodes,
     edges,
   };

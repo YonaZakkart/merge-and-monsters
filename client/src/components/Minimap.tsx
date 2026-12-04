@@ -13,6 +13,14 @@ export function Minimap() {
   const layout = buildMinimapLayout(seed);
   const visited = new Set(visitedRoomIds);
   const roomById = new Map(seed.rooms.map((room) => [room.id, room]));
+  const visible = new Set<string>();
+  for (const room of seed.rooms) {
+    if (!visited.has(room.id) && room.id !== currentRoomId) continue;
+    visible.add(room.id);
+    for (const connection of room.connections) visible.add(connection);
+  }
+  const nodes = layout.nodes.filter((node) => visible.has(node.id));
+  const edges = layout.edges.filter((edge) => visible.has(edge.from) && visible.has(edge.to));
 
   return (
     <section aria-labelledby="minimap-title" className="rounded-lg border border-gold/40 bg-bg p-4">
@@ -25,7 +33,7 @@ export function Minimap() {
         aria-label={t('hud.minimapLabel')}
         className="mt-3 h-40 w-full"
       >
-        {layout.edges.map((edge) => (
+        {edges.map((edge) => (
           <line
             key={`${edge.from}-${edge.to}`}
             x1={edge.x1}
@@ -36,7 +44,7 @@ export function Minimap() {
             strokeWidth={2}
           />
         ))}
-        {layout.nodes.map((node) => {
+        {nodes.map((node) => {
           const isCurrent = node.id === currentRoomId;
           const isVisited = visited.has(node.id);
           const room = roomById.get(node.id);
