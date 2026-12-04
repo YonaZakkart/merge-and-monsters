@@ -21,7 +21,7 @@ export interface RepoTreeEntry {
 /** A mob or elite generated from repository activity. */
 export interface EnemyBlueprint {
   id: string;
-  kind: 'commit' | 'generic';
+  kind: 'commit' | 'generic' | 'elite';
   name: string;
   hp: number;
   maxHp: number;
@@ -44,6 +44,14 @@ export interface BossSeed {
   sourceUrl?: string;
 }
 
+/** Loot left by a merged pull request. */
+export interface LootDrop {
+  id: string;
+  kind: 'gold' | 'shards';
+  amount: number;
+  name: string;
+}
+
 /** One room in the generated dungeon. */
 export interface RoomSeed {
   id: string;
@@ -53,6 +61,9 @@ export interface RoomSeed {
   connections: string[];
   mobs: EnemyBlueprint[];
   isBossRoom: boolean;
+  elite?: EnemyBlueprint | null;
+  loot?: LootDrop | null;
+  traps?: number;
 }
 
 /** The deterministic dungeon contract produced by the GitHub adapter. */

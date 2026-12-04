@@ -298,6 +298,8 @@ function mapRepoData(data: RepoData, hero: HeroState, processedIds: Set<string>)
     tree: data.tree,
     commits: data.commits,
     openIssues: data.openIssues,
+    mergedPrs: data.mergedPrs,
+    openPrs: data.openPrs,
   });
   const logEntries: CombatLogEntry[] = [
     ...newCommits.map((commit) =>

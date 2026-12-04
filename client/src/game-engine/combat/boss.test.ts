@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   acidPoolPositions,
+  bossProfile,
   bossAttackInterval,
   bossPatternFor,
   bossPhaseForHp,
@@ -73,5 +74,13 @@ describe('acidPoolPositions', () => {
   it('always includes the target position', () => {
     expect(acidPoolPositions(target, 1)[0]).toEqual(target);
     expect(acidPoolPositions(target, 2)[0]).toEqual(target);
+  });
+});
+
+describe('bossProfile', () => {
+  it('makes the wraith faster and the slime softer', () => {
+    expect(bossProfile('backlogWraith').intervalScale).toBeLessThan(1);
+    expect(bossProfile('debtSlime').damageScale).toBeLessThan(1);
+    expect(bossProfile('trainingDummy').damageScale).toBeLessThan(1);
   });
 });

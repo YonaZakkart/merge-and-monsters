@@ -1,3 +1,5 @@
+import type { MonsterArchetype } from '@mm/shared';
+
 export type BossPhase = 1 | 2;
 export type BossPattern = 'charge' | 'pool';
 
@@ -78,4 +80,28 @@ export function acidPoolPositions(target: Point, phase: BossPhase): Point[] {
     { x: target.x, y: target.y + spread },
     { x: target.x, y: target.y - spread },
   ];
+}
+
+export interface BossProfile {
+  intervalScale: number;
+  telegraphScale: number;
+  damageScale: number;
+}
+
+/** Archetype modifiers for the issue boss. */
+export function bossProfile(archetype: MonsterArchetype): BossProfile {
+  switch (archetype) {
+    case 'backlogWraith':
+      return { intervalScale: 0.8, telegraphScale: 0.9, damageScale: 1.1 };
+    case 'debtSlime':
+      return { intervalScale: 1.0, telegraphScale: 1.0, damageScale: 0.9 };
+    case 'mysteryCrawler':
+      return { intervalScale: 1.1, telegraphScale: 1.1, damageScale: 0.9 };
+    case 'regressionGolem':
+      return { intervalScale: 1.0, telegraphScale: 1.0, damageScale: 1.0 };
+    case 'trainingDummy':
+      return { intervalScale: 1.4, telegraphScale: 1.2, damageScale: 0.6 };
+    default:
+      return { intervalScale: 1.0, telegraphScale: 1.0, damageScale: 1.0 };
+  }
 }

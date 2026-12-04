@@ -9,6 +9,7 @@ import {
   bossAttackInterval,
   bossPatternFor,
   bossPhaseForHp,
+  bossProfile,
   bossTelegraphDuration,
   chargeLane,
   pointInChargeLane,
@@ -200,6 +201,31 @@ function buildRoom(
     });
   }
 
+  if (room.elite) {
+    const spawn = layout.mobSpawns[0] ?? { x: layout.width - 3, y: 2 };
+    spawnMob(room.elite, spawn.x * TILE + TILE / 2, spawn.y * TILE + TILE / 2);
+  }
+
+  const loot = room.loot ?? null;
+  const lootPoint = { x: layout.width * TILE - 3 * TILE, y: (layout.height * TILE) / 2 };
+  let lootObject: KaplayObject | null = null;
+  let lootTaken = false;
+  if (loot) {
+    lootObject = k.add([
+      k.rect(24, 24),
+      k.pos(lootPoint.x, lootPoint.y),
+      k.color('#D4AF37'),
+      k.area(),
+    ]);
+  }
+
+  const trapObjects: KaplayObject[] = [];
+  for (let index = 0; index < (room.traps ?? 0); index += 1) {
+    const x = layout.width * TILE * 0.62 + (index % 3) * TILE * 1.5;
+    const y = layout.height * TILE * 0.25 + Math.floor(index / 3) * TILE * 1.5;
+    trapObjects.push(k.add([k.rect(20, 20), k.pos(x, y), k.color('#8E44AD'), k.area()]));
+  }
+
   let bossObject: KaplayObject | null = null;
   let bossHp = 0;
   let bossBar: KaplayObject | null = null;
@@ -217,6 +243,7 @@ function buildRoom(
       ? { name: activeMonster.name, hp: activeMonster.hp, maxHp: activeMonster.maxHp }
       : seed.boss
     : null;
+  const profile = bossProfile(activeMonster?.archetype ?? 'mysteryCrawler');
   const bossPoint = {
     x: layout.width * TILE - 5 * TILE,
     y: layout.height * TILE - 5 * TILE,
@@ -272,6 +299,7 @@ function buildRoom(
   let attackCooldown = 0;
   let invulnerableTimer = 0;
   let hitStop = 0;
+  let trapCooldown = 0;
 
   const clampPoint = (point: Point): Point => ({
     x: Math.max(TILE * 1.5, Math.min(layout.width * TILE - TILE * 1.5, point.x)),
@@ -314,7 +342,7 @@ function buildRoom(
     if (!bossObject) return;
     const pattern = bossPatternFor(bossPatternIndex);
     bossPatternIndex += 1;
-    const duration = bossTelegraphDuration(bossPhase);
+    const duration = bossTelegraphDuration(bossPhase) * profile.telegraphScale;
     const playerPoint = { x: positionOf(player).x, y: positionOf(player).y };
 
     if (pattern === 'charge') {
@@ -354,7 +382,7 @@ function buildRoom(
     if (telegraph.pattern === 'charge' && telegraph.from && telegraph.to) {
       const playerPoint = { x: positionOf(player).x, y: positionOf(player).y };
       if (invulnerableTimer === 0 && pointInChargeLane(playerPoint, telegraph.from, telegraph.to)) {
-        const damage = bossPhase === 1 ? 18 : 26;
+        const damage = Math.round((bossPhase === 1 ? 18 : 26) * profile.damageScale);
         const defeated = readGameState().damageHero(damage, boss.name);
         floatingText(k, playerPoint.x, playerPoint.y - 18, `-${damage}`, '#C0392B');
         k.shake(4);
@@ -368,7 +396,7 @@ function buildRoom(
       spawnPools(telegraph.positions, bossPhase);
     }
 
-    bossAttackTimer = bossAttackInterval(bossPhase);
+    bossAttackTimer = bossAttackInterval(bossPhase) * profile.intervalScale;
   };
 
   const updateBoss = (dt: number) => {
@@ -405,7 +433,7 @@ function buildRoom(
         hazard.damageCooldown === 0 &&
         invulnerableTimer === 0
       ) {
-        const damage = bossPhase === 1 ? 8 : 12;
+        const damage = Math.round((bossPhase === 1 ? 8 : 12) * profile.damageScale);
         const defeated = readGameState().damageHero(damage, `${boss.name} acid`);
         floatingText(k, positionOf(player).x, positionOf(player).y - 16, `-${damage}`, '#4E8C4A');
         k.shake(1);
@@ -457,6 +485,47 @@ function buildRoom(
     }
 
     if (readGameState().attacking) readGameState().setAttacking(false);
+
+    if (loot && lootObject && !lootTaken) {
+      const dx = positionOf(player).x - lootPoint.x;
+      const dy = positionOf(player).y - lootPoint.y;
+      if (Math.hypot(dx, dy) < 30) {
+        lootTaken = true;
+        readGameState().awardLoot(
+          0,
+          loot.kind === 'gold' ? loot.amount : 0,
+          loot.kind === 'shards' ? loot.amount : 0,
+          loot.name
+        );
+        floatingText(
+          k,
+          lootPoint.x,
+          lootPoint.y - 20,
+          loot.kind === 'gold' ? `+${loot.amount} G` : `+${loot.amount} S`,
+          '#D4AF37'
+        );
+        k.destroy(lootObject);
+        lootObject = null;
+      }
+    }
+
+    trapCooldown = Math.max(0, trapCooldown - k.dt());
+    if (trapObjects.length > 0 && invulnerableTimer === 0 && trapCooldown === 0) {
+      for (const trap of trapObjects) {
+        const dx = positionOf(player).x - positionOf(trap).x;
+        const dy = positionOf(player).y - positionOf(trap).y;
+        if (Math.hypot(dx, dy) < 22) {
+          const defeated = readGameState().damageHero(6, 'Trap');
+          floatingText(k, positionOf(player).x, positionOf(player).y - 16, '-6', '#8E44AD');
+          trapCooldown = 1;
+          if (defeated) {
+            k.go('dungeon', 0);
+            return;
+          }
+          break;
+        }
+      }
+    }
 
     if (fpsLabel) {
       fpsFrames += 1;
@@ -518,7 +587,7 @@ function buildRoom(
 
       updateBoss(k.dt());
 
-      if (transitionCooldown === 0) {
+      if (transitionCooldown === 0 && !mobs.some((mob) => mob.blueprint.kind === 'elite')) {
         for (const door of layout.doors) {
           const doorX = door.x * TILE + TILE / 2;
           const doorY = door.y * TILE + TILE / 2;
@@ -630,7 +699,7 @@ function buildRoom(
           if (nextPhase > bossPhase) {
             bossPhase = nextPhase;
             bossInvulnerable = 0.7;
-            bossAttackTimer = 1.2;
+            bossAttackTimer = 1.2 * profile.intervalScale;
             floatingText(k, bossX, bossY - 50, 'PHASE 2', '#C0392B');
             k.shake(6);
           }

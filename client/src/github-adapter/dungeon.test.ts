@@ -170,6 +170,53 @@ describe('buildDungeonSeed', () => {
     expect(seed.boss?.hp).toBe(seed.boss?.maxHp);
   });
 
+  it('maps pull requests to elites, loot, and traps', () => {
+    const seed = buildDungeonSeed({
+      repo: 'octo/repo',
+      ref: 'HEAD',
+      tree: [{ path: 'src', type: 'tree' }],
+      commits: [],
+      openIssues: [],
+      mergedPrs: [
+        {
+          id: 1,
+          number: 10,
+          title: 'Merged feature',
+          merged_at: '2026-01-01T00:00:00Z',
+          user: { login: 'dev' },
+          labels: [{ name: 'feature' }],
+        },
+      ],
+      openPrs: [
+        {
+          id: 2,
+          number: 11,
+          title: 'Open elite',
+          merged_at: null,
+          user: { login: 'dev' },
+          labels: [{ name: 'feature' }],
+          draft: false,
+          mergeable: true,
+        },
+        {
+          id: 3,
+          number: 12,
+          title: 'Dirty PR',
+          merged_at: null,
+          user: { login: 'dev' },
+          labels: [{ name: 'chore' }],
+          draft: false,
+          mergeable: false,
+        },
+      ],
+    });
+
+    const rooms = seed.rooms.filter((room) => !room.isBossRoom);
+    expect(rooms.some((room) => room.elite?.kind === 'elite')).toBe(true);
+    expect(rooms.some((room) => room.loot?.kind === 'gold' || room.loot?.kind === 'shards')).toBe(true);
+    expect(rooms.some((room) => (room.traps ?? 0) > 0)).toBe(true);
+  });
+
   it('links every commit mob to its source URL', () => {
     const seed = buildDungeonSeed({
       repo: 'octo/repo',
