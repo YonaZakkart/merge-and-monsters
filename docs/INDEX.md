@@ -2,8 +2,8 @@
 
 **Project**: Merge & Monsters
 **Last updated**: 2026-12-01
-**Stable version**: `0.4.0` (released)
-**In development**: `0.5.0` (planned)
+**Stable version**: `0.5.0` (released)
+**In development**: `0.6.0` (planned)
 **Branches**: `main` (released versions) and `dev` (integration)
 
 > Entry point for agents: `.kiro/steering/agents.md`. Work conventions: `.kiro/steering/conventions.md`.
@@ -136,7 +136,7 @@ tracking.
 | 0.2.0 | Interactive core and procedural rooms | Released | [#14](https://github.com/YonaZakkart/merge-and-monsters/issues/14) |
 | 0.3.0 | Full telemetry, PRs, OAuth, deployment | Released | [#15](https://github.com/YonaZakkart/merge-and-monsters/issues/15) |
 | 0.4.0 | RPG progression, account UX, Git skills, inventory | Released | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
-| 0.5.0 | Repository graph and technical-debt biomes | Planned | [#58](https://github.com/YonaZakkart/merge-and-monsters/issues/58) |
+| 0.5.0 | Repository graph and technical-debt biomes | Released | [#58](https://github.com/YonaZakkart/merge-and-monsters/issues/58) |
 | 0.6.0 | Multi-repo persistence, bestiary, audio | Planned | [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17) |
 | 0.8.0 | Live sync with webhooks and CI/CD events | Planned | [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18) |
 | 1.0.0 | Campaign, polish, and profile card | Planned | [#19](https://github.com/YonaZakkart/merge-and-monsters/issues/19) |
@@ -210,6 +210,13 @@ the version starts and are linked to the version epic.
 | 11 | `history/v0.1.0/11-fix-checkpoint-3.md` | `fix/0.1.0-checkpoint-3` | Merged |
 | 12 | `history/v0.1.0/12-chore-review-phase-1.md` | `chore/0.1.0-review-phase-1` | Merged |
 | 13 | `history/v0.1.0/13-chore-release-0.1.0.md` | `chore/release-0.1.0` | Merged |
+
+### Version `0.5.0` — `history/v0.5.0/`
+
+| No. | File | Branch | Status |
+|-----|------|--------|--------|
+| 35 | `history/v0.5.0/35-feature-repo-graph.md` | `feat/0.5.0-repo-graph` | Merged |
+| 36 | `history/v0.5.0/36-chore-release-0.5.0.md` | `chore/release-0.5.0` | Merged |
 
 ### Version `0.4.0` — `history/v0.4.0/`
 
@@ -316,3 +323,5 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-04 | R32 started v0.4.0: GitHub identity, repo picker, explore-by-URL, account header, and modal UX. |
 | 2026-12-04 | R33 added repository-derived level/passives, forge stats, energy, three Git skills, co-author allies, and HUD panels. |
 | 2026-12-04 | R34 released `0.4.0`: version bump, README/docs, tag `v0.4.0`, and GitHub Release. |
+| 2026-12-04 | R35 added branch/PR room graphs and technical-debt biomes (caves, swamp, wasteland, archives). |
+| 2026-12-04 | R36 released `0.5.0`: version bump, README/docs, tag `v0.5.0`, and GitHub Release. |

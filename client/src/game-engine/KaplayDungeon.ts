@@ -35,6 +35,10 @@ const FLOOR_COLORS: Record<Biome, string> = {
   archive: '#161616',
   unknown: '#15151B',
   boss: '#1A1010',
+  swamp: '#142015',
+  caves: '#201414',
+  wasteland: '#201E14',
+  archives: '#141A20',
 };
 
 type Kaplay = ReturnType<typeof kaplay>;
@@ -314,6 +318,7 @@ function buildRoom(
   let invulnerableTimer = 0;
   let hitStop = 0;
   let trapCooldown = 0;
+  let poisonTimer = 3;
   let skillCooldowns = { revert: 0, forcePush: 0, cherryPick: 0 };
   let energyTimer = 0;
   let history: Array<{ x: number; y: number; t: number }> = [];
@@ -527,6 +532,19 @@ function buildRoom(
       }
     }
 
+    if (room.biome === 'caves') {
+      poisonTimer -= k.dt();
+      if (poisonTimer <= 0) {
+        poisonTimer = 3;
+        const defeated = readGameState().damageHero(4, 'Corrupted dependency');
+        floatingText(k, positionOf(player).x, positionOf(player).y - 16, '-4', '#8E44AD');
+        if (defeated) {
+          k.go('dungeon', 0);
+          return;
+        }
+      }
+    }
+
     trapCooldown = Math.max(0, trapCooldown - k.dt());
     if (trapObjects.length > 0 && invulnerableTimer === 0 && trapCooldown === 0) {
       for (const trap of trapObjects) {
@@ -595,7 +613,10 @@ function buildRoom(
     if (hitStop === 0) {
       if (direction.x !== 0 || direction.y !== 0) {
         facing = direction.unit();
-        moveObjectByVec(player, direction.unit().scale(PLAYER_SPEED));
+        moveObjectByVec(
+          player,
+          direction.unit().scale(PLAYER_SPEED * (room.biome === 'swamp' ? 0.8 : 1))
+        );
       }
 
       for (const mob of mobs) {
@@ -605,6 +626,9 @@ function buildRoom(
 
         if (distance > 28) {
           moveObjectByVec(mob.object, k.vec2(dx / distance, dy / distance).scale(MOB_SPEED));
+        }
+        if (room.biome === 'wasteland') {
+          mob.hp = Math.min(mob.blueprint.maxHp, mob.hp + 2 * k.dt());
         }
 
         mob.attackCooldown = Math.max(0, mob.attackCooldown - k.dt());

@@ -2,7 +2,7 @@
 
 **Version**: 0.5.0
 **Theme**: Repository Graph and Technical Debt Biomes
-**Status**: Planned
+**Status**: Released
 **Epic issue**: [#58](https://github.com/YonaZakkart/merge-and-monsters/issues/58)
 **Depends on**: 0.4.0
 **Integration branch**: `dev`
@@ -41,6 +41,16 @@ repository health signals into environmental biomes.
 | T50 | Graph minimap and regression | `ui`, `engine` | T46–T49 | Minimap shows branches/edges; tests cover graph generation and gates |
 
 ---
+
+### 3.1 Progress
+
+| Task | Status | Notes |
+|------|--------|-------|
+| T46 | Completed | Branch/PR graph contract and generator |
+| T47 | Completed | Branch rooms and commit mobs |
+| T48 | Completed | PR gates, permanent merged doors, loot |
+| T49 | Completed | Four technical-debt biomes |
+| T50 | Completed | Graph minimap edges and regression tests |
 
 ## 4. Exit Criteria
 

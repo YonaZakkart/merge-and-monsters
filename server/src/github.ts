@@ -134,6 +134,8 @@ export async function fetchRepoDataForUser(
               merged_at: pr.merged_at,
               user: { login: pr.user?.login ?? 'ghost' },
               labels: labels(pr.labels),
+              baseRef: pr.base.ref,
+              headRef: pr.head.ref,
             })),
         };
       }),

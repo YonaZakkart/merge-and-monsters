@@ -1,6 +1,6 @@
 # Merge & Monsters
 
-**Version 0.4.0**
+**Version 0.5.0**
 
 A browser-based retro pixel-art dungeon crawler RPG powered by live GitHub repository telemetry.
 
