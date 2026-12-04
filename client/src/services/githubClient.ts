@@ -417,6 +417,13 @@ export function getSandboxData(): RepoData {
   return {
     slug: SANDBOX_SLUG,
     primaryLanguage: 'TypeScript',
+    defaultBranch: 'main',
+    branchCommits: {
+      'feature/renderer': 30,
+      'fix/i18n-fallback': 8,
+      'feature/elite-gate': 6,
+      'chore/store-refactor': 4,
+    },
     openIssueCount: 4,
     closedIssueCount: 12,
     hasReadme: true,

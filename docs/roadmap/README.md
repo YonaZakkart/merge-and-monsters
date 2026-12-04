@@ -1,6 +1,6 @@
 # Roadmap — v0.1.0 to v1.0.0
 
-**Current stable**: `0.6.0` (released 2026-12-04)
+**Current stable**: `0.6.1` (released 2026-12-04)
 **In development**: `0.8.0` (planned)
 **Integration branch**: `dev`
 **Stable branch**: `main`

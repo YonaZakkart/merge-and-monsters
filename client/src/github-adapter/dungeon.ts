@@ -25,6 +25,8 @@ export interface DungeonInput {
   openIssues: RawIssue[];
   mergedPrs?: RawPr[] | undefined;
   openPrs?: RawPr[] | undefined;
+  defaultBranch?: string | undefined;
+  branchCommits?: Record<string, number> | undefined;
 }
 
 /** Map a branch name to a technical-debt biome. */
@@ -203,6 +205,65 @@ function distributePullRequests(
   });
 }
 
+function branchMob(branch: string, index: number): EnemyBlueprint {
+  return {
+    id: `branch:${branch}:${index}`,
+    kind: 'commit',
+    name: `${branch} commit ${index + 1}`,
+    hp: 20,
+    maxHp: 20,
+    size: 8,
+    xp: 5,
+    gold: 1,
+    shards: 1,
+  };
+}
+
+function distributeBranchMobs(
+  rooms: RoomSeed[],
+  branchCommits: Record<string, number>,
+  defaultBranch: string,
+  defaultCommitCount: number
+): void {
+  for (const room of rooms) {
+    if (room.isBossRoom) continue;
+    const count =
+      room.sourcePath === defaultBranch
+        ? (branchCommits[defaultBranch] ?? defaultCommitCount)
+        : (branchCommits[room.sourcePath] ?? 0);
+    for (let index = 0; index < Math.min(40, count); index += 1) {
+      room.mobs.push(branchMob(room.sourcePath, index));
+    }
+  }
+}
+
+function connectBranchGraph(rooms: RoomSeed[], prs: RawPr[], hubId: string): void {
+  const hub = rooms.find((room) => room.id === hubId);
+  if (!hub) return;
+  const byPath = new Map(rooms.map((room) => [room.sourcePath, room]));
+
+  for (const pr of prs) {
+    const from = pr.headRef ? byPath.get(pr.headRef) : undefined;
+    const to = pr.baseRef ? (byPath.get(pr.baseRef) ?? hub) : hub;
+    if (!from || from.id === to.id) continue;
+    from.connections = [...new Set([...from.connections, to.id])];
+    to.connections = [...new Set([...to.connections, from.id])];
+  }
+
+  for (const room of rooms) {
+    if (room.isBossRoom || room.id === hub.id || room.connections.length > 0) continue;
+    room.connections = [...new Set([...room.connections, hub.id])];
+    hub.connections = [...new Set([...hub.connections, room.id])];
+  }
+
+  const boss = rooms.at(-1);
+  const lastBranch = rooms.at(-2);
+  if (boss?.isBossRoom && lastBranch) {
+    boss.connections = [...new Set([...boss.connections, lastBranch.id])];
+    lastBranch.connections = [...new Set([...lastBranch.connections, boss.id])];
+  }
+}
+
 function connectRooms(rooms: RoomSeed[], star: boolean): void {
   if (star) {
     const hub = rooms[0];
@@ -245,7 +306,17 @@ function connectRooms(rooms: RoomSeed[], star: boolean): void {
  * The same repo at the same ref always produces the same room graph and mobs.
  */
 export function buildDungeonSeed(input: DungeonInput): DungeonSeed {
-  const { repo, ref, tree, commits, openIssues, mergedPrs, openPrs } = input;
+  const {
+    repo,
+    ref,
+    tree,
+    commits,
+    openIssues,
+    mergedPrs,
+    openPrs,
+    defaultBranch = 'main',
+    branchCommits = {},
+  } = input;
   const seedNumber = hashString(`${repo}@${ref}`);
   const seed = seedNumber.toString(16).padStart(8, '0');
   const allies = Math.min(
@@ -257,8 +328,8 @@ export function buildDungeonSeed(input: DungeonInput): DungeonSeed {
   const branchNames = [
     ...new Set(
       [...(openPrs ?? []), ...(mergedPrs ?? [])]
-        .map((pr) => pr.headRef)
-        .filter((branch): branch is string => Boolean(branch))
+        .flatMap((pr) => [pr.headRef, pr.baseRef])
+        .filter((branch): branch is string => Boolean(branch) && branch !== defaultBranch)
     ),
   ].slice(0, MAX_FOLDER_ROOMS);
   const useBranches = branchNames.length > 0;
@@ -267,7 +338,7 @@ export function buildDungeonSeed(input: DungeonInput): DungeonSeed {
     {
       id: 'room-0',
       biome: 'source',
-      sourcePath: useBranches ? 'main' : '.',
+      sourcePath: useBranches ? defaultBranch : '.',
       difficulty: 1,
       connections: [],
       mobs: [],
@@ -316,9 +387,15 @@ export function buildDungeonSeed(input: DungeonInput): DungeonSeed {
     isBossRoom: true,
   });
 
-  distributeMobs(rooms, commits, repo);
-  distributePullRequests(rooms, openPrs ?? [], mergedPrs ?? []);
-  connectRooms(rooms, useBranches);
+  if (useBranches) {
+    distributeBranchMobs(rooms, branchCommits, defaultBranch, commits.length);
+    distributePullRequests(rooms, openPrs ?? [], mergedPrs ?? []);
+    connectBranchGraph(rooms, [...(openPrs ?? []), ...(mergedPrs ?? [])], rooms[0]?.id ?? '');
+  } else {
+    distributeMobs(rooms, commits, repo);
+    distributePullRequests(rooms, openPrs ?? [], mergedPrs ?? []);
+    connectRooms(rooms, false);
+  }
 
   return {
     id: `${repo}@${ref}`,

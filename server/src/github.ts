@@ -86,11 +86,17 @@ export async function fetchRepoDataForUser(
   const base = `${API_BASE}/repos/${owner}/${repo}`;
   const request = <T>(url: string, send: CachedRequest<T>) => cached(prisma, userId, url, send);
 
-  const [primaryLanguage, commitList, mergedPrs, openPrs, openIssues, closedCount, hasReadme, hasCi, tree] =
+  const [repoInfo, commitList, mergedPrs, openPrs, openIssues, closedCount, hasReadme, hasCi, tree] =
     await Promise.all([
-      request<string | null>(base, async (headers) => {
+      request<{ language: string | null; defaultBranch: string }>(base, async (headers) => {
         const response = await octokit.request('GET /repos/{owner}/{repo}', { owner, repo, headers });
-        return { data: response.data.language, etag: response.headers.etag };
+        return {
+          data: {
+            language: response.data.language,
+            defaultBranch: response.data.default_branch,
+          },
+          etag: response.headers.etag,
+        };
       }),
       request<Array<{ sha: string; message: string; login: string; avatarUrl: string; date: string }>>(
         `${base}/commits?per_page=${COMMITS}`,
@@ -274,9 +280,37 @@ export async function fetchRepoDataForUser(
     })
   );
 
+  const branchNames = [
+    ...new Set(
+      [...openPrs, ...mergedPrs]
+        .map((pr) => pr.headRef)
+        .filter((branch): branch is string => Boolean(branch))
+    ),
+  ].slice(0, 8);
+  const branchCommits: Record<string, number> = {};
+  await Promise.all(
+    branchNames.map(async (branch) => {
+      branchCommits[branch] = await request<number>(
+        `${base}/commits?sha=${branch}&per_page=100`,
+        async (headers) => {
+          const response = await octokit.request('GET /repos/{owner}/{repo}/commits', {
+            owner,
+            repo,
+            sha: branch,
+            per_page: 100,
+            headers,
+          });
+          return { data: response.data.length, etag: response.headers.etag };
+        }
+      );
+    })
+  );
+
   return {
     slug: `${owner}/${repo}`,
-    primaryLanguage,
+    primaryLanguage: repoInfo.language,
+    defaultBranch: repoInfo.defaultBranch,
+    branchCommits,
     openIssueCount: openIssues.length,
     closedIssueCount: closedCount,
     hasReadme,

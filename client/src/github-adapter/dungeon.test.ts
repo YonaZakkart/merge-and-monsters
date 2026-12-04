@@ -232,6 +232,37 @@ describe('buildDungeonSeed', () => {
     expect(seed.rooms.find((room) => room.sourcePath === 'feature/new-hud')?.biome).toBe('source');
   });
 
+  it('spawns one mob per branch commit and connects head to base', () => {
+    const seed = buildDungeonSeed({
+      repo: 'octo/repo',
+      ref: 'HEAD',
+      defaultBranch: 'main',
+      branchCommits: { 'feature/big': 30 },
+      tree: [{ path: 'src', type: 'tree' }],
+      commits: [],
+      openIssues: [],
+      openPrs: [
+        {
+          id: 1,
+          number: 30,
+          title: 'Big branch',
+          merged_at: null,
+          user: { login: 'dev' },
+          labels: [],
+          baseRef: 'main',
+          headRef: 'feature/big',
+          mergeable: true,
+        },
+      ],
+    });
+
+    const room = seed.rooms.find((candidate) => candidate.sourcePath === 'feature/big');
+    expect(room?.mobs).toHaveLength(30);
+    const hub = seed.rooms[0];
+    expect(hub?.connections).toContain(room?.id);
+    expect(room?.connections).toContain(hub?.id);
+  });
+
   it('maps branch names to technical-debt biomes', () => {
     expect(biomeForBranch('fix/render')).toBe('caves');
     expect(biomeForBranch('chore/deps')).toBe('swamp');
