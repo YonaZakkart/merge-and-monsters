@@ -39,6 +39,26 @@ describe('normalizeSlug', () => {
 });
 
 describe('RepoConnectModal', () => {
+  it('lists the signed-in user repositories and hides the OAuth link', () => {
+    useGameStore.setState({
+      githubUser: { login: 'octocat', avatarUrl: null },
+      repositories: [
+        {
+          fullName: 'octocat/hello',
+          name: 'hello',
+          private: false,
+          language: 'TypeScript',
+          updatedAt: '2026-01-01',
+        },
+      ],
+    });
+    render(<RepoConnectModal />);
+
+    expect(screen.getByText('Signed in as @octocat')).toBeDefined();
+    expect(screen.getByLabelText('Your public repositories')).toBeDefined();
+    expect(screen.queryByText('Sign in with GitHub')).toBeNull();
+  });
+
   it('renders a modal dialog and focuses the slug input', () => {
     render(<RepoConnectModal />);
 

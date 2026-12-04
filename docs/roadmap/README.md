@@ -32,15 +32,16 @@ The architecture split is documented in `docs/architecture/08-target-platform.md
 | `0.1.0` | Base prototype | GitHub connection, telemetry mapper, retro viewer | Released |
 | `0.2.0` | Interactive core and rooms | 8-direction movement, real-time combat, procedural rooms, commit mobs, issue boss | [#14](https://github.com/YonaZakkart/merge-and-monsters/issues/14) |
 | `0.3.0` | Full telemetry and PRs | Pull requests, boss archetypes by label, OAuth, ETag cache, server, first deployment | [#15](https://github.com/YonaZakkart/merge-and-monsters/issues/15) |
-| `0.4.0` | RPG progression and skills | Stat tree, three Git skills, forge, co-author allies | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
+| `0.4.0` | RPG progression and account UX | GitHub identity/repo picker, stat tree, three Git skills, forge, co-author allies, developer passives | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
+| `0.5.0` | Repository graph and debt biomes | Branches as rooms, PR gates, technical-debt biomes, graph minimap | [#58](https://github.com/YonaZakkart/merge-and-monsters/issues/58) |
 | `0.6.0` | Persistence and bestiary | Multi-repo progression, bestiary linked to real URLs, chiptune audio | [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17) |
 | `0.8.0` | Live sync | GitHub webhooks, CI/CD events, SSE stream | [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18) |
 | `1.0.0` | Campaign and launch | Git Universe campaign, gamepad and touch, profile badge, final polish | [#19](https://github.com/YonaZakkart/merge-and-monsters/issues/19) |
 
 ### Version numbering
 
-- Planned milestones use even minor versions: `0.2`, `0.4`, `0.6`, `0.8`, `1.0`.
-- The gaps (`0.3`, `0.5`, `0.7`, `0.9`) are reserved for unplanned stabilization or hotfix releases.
+- Planned milestones: `0.2`, `0.4`, `0.5`, `0.6`, `0.8`, `1.0`.
+- The gaps (`0.3`, `0.7`, `0.9`) are reserved for unplanned stabilization or hotfix releases.
   They are not milestones and do not get a roadmap folder unless they are needed.
 - Every version folder is named with the full semantic version: `docs/roadmap/v0.2.0/`.
 - Version bumps happen exactly once per release, in `chore/release-X.Y.Z`.

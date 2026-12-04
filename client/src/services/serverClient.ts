@@ -33,3 +33,36 @@ export async function fetchRepoDataFromServer(slug: string): Promise<RepoData> {
 
   return (await response.json()) as RepoData;
 }
+
+export interface GitHubUser {
+  login: string;
+  avatarUrl?: string | null;
+}
+
+export interface UserRepoSummary {
+  fullName: string;
+  name: string;
+  private: boolean;
+  language: string | null;
+  updatedAt: string;
+}
+
+export async function fetchServerSession(): Promise<GitHubUser | null> {
+  try {
+    const response = await fetch('/api/me', { headers: { accept: 'application/json' } });
+    if (!response.ok) return null;
+    return (await response.json()) as GitHubUser;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchUserRepos(): Promise<UserRepoSummary[]> {
+  try {
+    const response = await fetch('/api/repos', { headers: { accept: 'application/json' } });
+    if (!response.ok) return [];
+    return (await response.json()) as UserRepoSummary[];
+  } catch {
+    return [];
+  }
+}

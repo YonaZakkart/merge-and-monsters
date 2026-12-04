@@ -67,13 +67,13 @@ persistence:
 
 | ID | Task | Area | Depends on | Acceptance |
 |----|------|------|------------|------------|
-| T41 | Prisma schema expansion and migrations | `persistence` | — | Tables for profile, inventory, runs, metrics, bestiary; migrations apply |
-| T42 | Global progression service and API | `backend` | T41 | Read and write progression endpoints with auth and validation |
-| T43 | Multi-repo profile UI | `ui` | T42 | Profile shows global level, inventory, and per-repo history |
-| T44 | Bestiary data model and gallery | `persistence`, `ui` | T41 | Defeated enemies appear as entries with pixel art |
-| T45 | Real GitHub links | `ui` | T44 | Each entry opens the original commit, PR, or issue URL |
-| T46 | Chiptune music system | `audio` | — | Exploration and boss tracks transition without gaps |
-| T47 | SFX expansion and mixing | `audio` | T46 | New combat SFX mix under the music and respect mute |
+| T51 | Prisma schema expansion and migrations | `persistence` | — | Tables for profile, inventory, runs, metrics, bestiary; migrations apply |
+| T52 | Global progression service and API | `backend` | T51 | Read and write progression endpoints with auth and validation |
+| T53 | Multi-repo profile UI | `ui` | T52 | Profile shows global level, inventory, and per-repo history |
+| T54 | Bestiary data model and gallery | `persistence`, `ui` | T51 | Defeated enemies appear as entries with pixel art |
+| T55 | Real GitHub links | `ui` | T54 | Each entry opens the original commit, PR, or issue URL |
+| T56 | Chiptune music system | `audio` | — | Exploration and boss tracks transition without gaps |
+| T57 | SFX expansion and mixing | `audio` | T56 | New combat SFX mix under the music and respect mute |
 
 ---
 

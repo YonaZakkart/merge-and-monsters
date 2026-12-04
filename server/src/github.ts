@@ -286,3 +286,33 @@ export async function fetchRepoDataForUser(
     tree,
   };
 }
+
+
+export interface UserRepoSummary {
+  fullName: string;
+  name: string;
+  private: boolean;
+  language: string | null;
+  updatedAt: string;
+}
+
+export async function fetchUserRepos(
+  prisma: PrismaClient,
+  userId: string
+): Promise<UserRepoSummary[]> {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user?.tokenCipher) throw new Error('GitHub token not available');
+  const octokit = new Octokit({ auth: decryptToken(user.tokenCipher) });
+  const response = await octokit.request('GET /user/repos', {
+    visibility: 'public',
+    per_page: 100,
+    sort: 'updated',
+  });
+  return response.data.map((repo) => ({
+    fullName: repo.full_name,
+    name: repo.name,
+    private: repo.private,
+    language: repo.language ?? null,
+    updatedAt: repo.updated_at ?? '',
+  }));
+}
