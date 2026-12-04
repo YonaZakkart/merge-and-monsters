@@ -2,7 +2,7 @@
 
 **Version**: 0.5.0
 **Theme**: Repository Graph and Technical Debt Biomes
-**Status**: Planned
+**Status**: Released
 **Epic issue**: [#58](https://github.com/YonaZakkart/merge-and-monsters/issues/58)
 **Depends on**: 0.4.0
 **Integration branch**: `dev`
