@@ -362,6 +362,8 @@ function mapRepoData(data: RepoData, hero: HeroState, processedIds: Set<string>)
   const dungeonSeed = buildDungeonSeed({
     repo: data.slug,
     ref: 'HEAD',
+    defaultBranch: data.defaultBranch,
+    branchCommits: data.branchCommits,
     tree: data.tree,
     commits: data.commits,
     openIssues: data.openIssues,
