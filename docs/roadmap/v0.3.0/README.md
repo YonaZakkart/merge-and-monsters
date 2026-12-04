@@ -2,7 +2,7 @@
 
 **Version**: 0.3.0
 **Theme**: Full Telemetry, Pull Requests, OAuth, and Deployment
-**Status**: Planned
+**Status**: Released
 **Epic issue**: [#15](https://github.com/YonaZakkart/merge-and-monsters/issues/15)
 **Depends on**: 0.2.0
 **Integration branch**: `dev`
