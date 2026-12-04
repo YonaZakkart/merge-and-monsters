@@ -2,7 +2,7 @@
 
 **Branch**: `fix/0.3.1-render-cjs`
 **Status**: Merged
-**PR**: pending
+**PR**: https://github.com/YonaZakkart/merge-and-monsters/pull/55
 **Owner**: Y
 **Version**: 0.3.1
 **Date**: 2026-12-04
