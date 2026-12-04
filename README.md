@@ -2,6 +2,8 @@
 
 **Version 0.6.1**
 
+![Merge & Monsters banner](docs/screenshots/banner.png)
+
 A browser-based retro pixel-art dungeon crawler RPG powered by live GitHub repository telemetry.
 
 Your commits award hero XP. Open issues spawn monsters scaled by severity and age. Closing an issue defeats the active monster and awards gold. Everything runs in the browser with no server.

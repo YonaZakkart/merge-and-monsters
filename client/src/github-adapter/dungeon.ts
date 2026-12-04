@@ -227,40 +227,14 @@ function distributeBranchMobs(
 ): void {
   for (const room of rooms) {
     if (room.isBossRoom) continue;
-    const count =
+    const rawCount =
       room.sourcePath === defaultBranch
         ? (branchCommits[defaultBranch] ?? defaultCommitCount)
         : (branchCommits[room.sourcePath] ?? 0);
-    for (let index = 0; index < Math.min(40, count); index += 1) {
+    const count = Math.max(3, Math.min(40, rawCount));
+    for (let index = 0; index < count; index += 1) {
       room.mobs.push(branchMob(room.sourcePath, index));
     }
-  }
-}
-
-function connectBranchGraph(rooms: RoomSeed[], prs: RawPr[], hubId: string): void {
-  const hub = rooms.find((room) => room.id === hubId);
-  if (!hub) return;
-  const byPath = new Map(rooms.map((room) => [room.sourcePath, room]));
-
-  for (const pr of prs) {
-    const from = pr.headRef ? byPath.get(pr.headRef) : undefined;
-    const to = pr.baseRef ? (byPath.get(pr.baseRef) ?? hub) : hub;
-    if (!from || from.id === to.id) continue;
-    from.connections = [...new Set([...from.connections, to.id])];
-    to.connections = [...new Set([...to.connections, from.id])];
-  }
-
-  for (const room of rooms) {
-    if (room.isBossRoom || room.id === hub.id || room.connections.length > 0) continue;
-    room.connections = [...new Set([...room.connections, hub.id])];
-    hub.connections = [...new Set([...hub.connections, room.id])];
-  }
-
-  const boss = rooms.at(-1);
-  const lastBranch = rooms.at(-2);
-  if (boss?.isBossRoom && lastBranch) {
-    boss.connections = [...new Set([...boss.connections, lastBranch.id])];
-    lastBranch.connections = [...new Set([...lastBranch.connections, boss.id])];
   }
 }
 
@@ -390,7 +364,7 @@ export function buildDungeonSeed(input: DungeonInput): DungeonSeed {
   if (useBranches) {
     distributeBranchMobs(rooms, branchCommits, defaultBranch, commits.length);
     distributePullRequests(rooms, openPrs ?? [], mergedPrs ?? []);
-    connectBranchGraph(rooms, [...(openPrs ?? []), ...(mergedPrs ?? [])], rooms[0]?.id ?? '');
+    connectRooms(rooms, false);
   } else {
     distributeMobs(rooms, commits, repo);
     distributePullRequests(rooms, openPrs ?? [], mergedPrs ?? []);
