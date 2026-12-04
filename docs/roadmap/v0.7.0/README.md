@@ -2,7 +2,7 @@
 
 **Version**: 0.7.0
 **Theme**: Live Sync with GitHub Webhooks and CI/CD Events
-**Status**: Planned
+**Status**: Released
 **Epic issue**: [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18)
 **Depends on**: 0.6.2
 **Integration branch**: `dev`

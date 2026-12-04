@@ -76,6 +76,7 @@ export interface GameStoreActions {
   loadCloudProgress: () => Promise<void>;
   saveCloudProgress: () => Promise<void>;
   recordBestiary: (entry: BestiaryEntry) => void;
+  applyLiveEvent: (event: string) => void;
   signOut: () => Promise<void>;
   disconnect: () => void;
   advanceMonsterQueue: () => void;
@@ -649,6 +650,15 @@ export const useGameStore = create<GameStoreState>()(
           }
           return { bestiary: [{ ...entry, defeats: 1 }, ...state.bestiary] };
         }),
+
+      applyLiveEvent: (event) => {
+        const state = get();
+        state.addCombatLogEntry(createLogEntry('combat.liveEvent', { event }));
+        if (event === 'supply') state.healHero(Math.round(state.hero.maxHp * 0.25));
+        if (event === 'boss.critical') state.damageActiveMonster(150);
+        if (event === 'vault') state.awardLoot(0, 50, 5, 'Release vault');
+        if (event === 'ambush') state.damageHero(10, 'Ambush');
+      },
 
       signOut: async () => {
         try {

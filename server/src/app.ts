@@ -1,7 +1,8 @@
 import 'dotenv/config';
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
+import { streamSSE } from 'hono/streaming';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import {
   clearSessionCookie,
@@ -19,6 +20,73 @@ const GITHUB_TOKEN = 'https://github.com/login/oauth/access_token';
 const GITHUB_USER = 'https://api.github.com/user';
 
 export const app = new Hono();
+
+const sseClients = new Set<(payload: unknown) => void>();
+const seenDeliveries = new Set<string>();
+
+app.get('/api/events', async (c) => {
+  if (!prisma) return c.json({ code: 'database_not_configured' }, 503);
+  const session = await readSession(c, prisma);
+  if (!session) return c.json({ code: 'unauthorized' }, 401);
+  return streamSSE(c, async (stream) => {
+    const send = (payload: unknown) => {
+      void stream.writeSSE({ event: 'game', data: JSON.stringify(payload) });
+    };
+    sseClients.add(send);
+    stream.onAbort(() => { sseClients.delete(send); });
+    try {
+      while (true) {
+        await stream.sleep(20000);
+        await stream.writeSSE({ event: 'ping', data: '1' });
+      }
+    } catch {
+      sseClients.delete(send);
+    }
+  });
+});
+
+app.post('/api/webhooks/github', async (c) => {
+  const secret = process.env.WEBHOOK_SECRET;
+  if (!secret) return c.json({ code: 'webhook_not_configured' }, 503);
+  const raw = await c.req.text();
+  const signature = c.req.header('x-hub-signature-256') ?? '';
+  const expected = `sha256=${createHmac('sha256', secret).update(raw).digest('hex')}`;
+  const provided = Buffer.from(signature);
+  const wanted = Buffer.from(expected);
+  if (provided.length !== wanted.length || !timingSafeEqual(provided, wanted)) {
+    return c.json({ code: 'invalid_signature' }, 401);
+  }
+  const delivery = c.req.header('x-github-delivery') ?? '';
+  if (delivery && seenDeliveries.has(delivery)) return c.json({ ok: true }, 202);
+  if (delivery) {
+    seenDeliveries.add(delivery);
+    if (seenDeliveries.size > 1000) seenDeliveries.clear();
+  }
+
+  const event = c.req.header('x-github-event') ?? '';
+  let gameEvent: { type: string } | null = null;
+  try {
+    const body = JSON.parse(raw) as {
+      action?: string;
+      workflow_run?: { conclusion?: string };
+    };
+    if (event === 'push') gameEvent = { type: 'supply' };
+    if (event === 'issues' && body.action === 'closed') gameEvent = { type: 'boss.critical' };
+    if (
+      event === 'workflow_run' &&
+      body.action === 'completed' &&
+      body.workflow_run?.conclusion === 'failure'
+    ) {
+      gameEvent = { type: 'ambush' };
+    }
+    if (event === 'release' && body.action === 'published') gameEvent = { type: 'vault' };
+  } catch {
+    return c.json({ code: 'invalid_payload' }, 400);
+  }
+
+  if (gameEvent) for (const send of sseClients) send(gameEvent);
+  return c.json({ ok: true }, 202);
+});
 
 app.get('/api/health', (c) => c.json({ ok: true, database: Boolean(prisma) }));
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CombatLog } from './components/CombatLog';
 import { BestiaryPanel } from './components/BestiaryPanel';
+import { connectLiveEvents } from './services/liveEvents';
 import { ForgePanel } from './components/ForgePanel';
 import { HeroHud } from './components/HeroHud';
 import { Minimap } from './components/Minimap';
@@ -26,6 +27,7 @@ function App() {
   const loadGitHubSession = useGameStore((state) => state.loadGitHubSession);
   const loadCloudProgress = useGameStore((state) => state.loadCloudProgress);
   const saveCloudProgress = useGameStore((state) => state.saveCloudProgress);
+  const applyLiveEvent = useGameStore((state) => state.applyLiveEvent);
   const bestiary = useGameStore((state) => state.bestiary);
   const hero = useGameStore((state) => state.hero);
   const legacyEngine = isLegacyEngine();
@@ -46,6 +48,11 @@ function App() {
     const timer = window.setTimeout(() => void saveCloudProgress(), 1500);
     return () => window.clearTimeout(timer);
   }, [bestiary, hero, githubUser, saveCloudProgress]);
+
+  useEffect(() => {
+    if (!githubUser) return;
+    return connectLiveEvents(applyLiveEvent);
+  }, [githubUser, applyLiveEvent]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

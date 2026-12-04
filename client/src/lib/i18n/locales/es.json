@@ -57,7 +57,8 @@
     "title": "Registro de combate",
     "empty": "Sin eventos todavía.",
     "mobDefeated": "{{monster}} derrotado. +{{xp}} XP, +{{gold}} oro, +{{shards}} fragmentos.",
-    "heroDefeated": "{{hero}} ha caído. La mazmorra se reinicia."
+    "heroDefeated": "{{hero}} ha caído. La mazmorra se reinicia.",
+    "liveEvent": "Evento en vivo: {{event}}"
   },
   "sandbox": {
     "title": "Controles de Sandbox",
