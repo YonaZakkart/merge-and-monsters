@@ -77,6 +77,18 @@ persistence:
 
 ---
 
+### 5.1 Progress
+
+| Task | Status | Notes |
+|------|--------|-------|
+| T51 | Completed | HeroProfile and BestiaryEntry models + migration |
+| T52 | Completed | GET/PUT progress and bestiary API |
+| T53 | Completed | Cloud sync after login |
+| T54 | Completed | Bestiary data and panel |
+| T55 | Completed | Source links from commits/issues |
+| T56 | Completed | Exploration/boss chiptune loops |
+| T57 | Completed | Mute-aware music and SFX integration |
+
 ## 6. Persistence Model
 
 ```text

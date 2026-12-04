@@ -456,6 +456,26 @@ describe('RPG actions', () => {
   });
 });
 
+describe('bestiary', () => {
+  it('records and increments defeats by enemy key', () => {
+    store().launchSandbox();
+    const entry = {
+      enemyKey: 'commit:abc',
+      name: 'Commit Mob',
+      archetype: 'commit',
+      sourceType: 'commit',
+      defeats: 1,
+    };
+
+    store().recordBestiary(entry);
+    expect(store().bestiary).toHaveLength(1);
+    expect(store().bestiary[0]?.defeats).toBe(1);
+
+    store().recordBestiary(entry);
+    expect(store().bestiary[0]?.defeats).toBe(2);
+  });
+});
+
 describe('xpThresholdForLevel', () => {
   it('matches the cumulative level thresholds', () => {
     expect(xpThresholdForLevel(1)).toBe(0);

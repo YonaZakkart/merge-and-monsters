@@ -1,6 +1,7 @@
 import kaplay from 'kaplay';
 import type { Biome, DungeonSeed, EnemyBlueprint } from '../shared/contracts';
 import { readGameState } from './bridge';
+import { MusicSynth } from '../engine/MusicSynth';
 import {
   type BossPattern,
   type BossPhase,
@@ -149,6 +150,8 @@ function buildRoom(
   const room = seed.rooms[roomIndex] ?? seed.rooms[0];
   if (!room) return;
   readGameState().enterRoom(room.id);
+  MusicSynth.setBoss(room.isBossRoom);
+  MusicSynth.start();
 
   const doorLinks = doorLinksFor(seed, roomIndex);
   const layout = generateRoomLayout(seed.seed, room, undefined, undefined, doorLinks);
@@ -723,6 +726,14 @@ function buildRoom(
           mob.blueprint.shards,
           mob.blueprint.name
         );
+        readGameState().recordBestiary({
+          enemyKey: mob.blueprint.id,
+          name: mob.blueprint.name,
+          archetype: mob.blueprint.kind,
+          sourceType: 'commit',
+          defeats: 1,
+          ...(mob.blueprint.sourceUrl ? { sourceUrl: mob.blueprint.sourceUrl } : {}),
+        });
         k.destroy(mob.object);
         mobs.splice(index, 1);
         floatingText(k, mobX, mobY - 26, 'DEFEATED', '#D4AF37');
@@ -770,6 +781,16 @@ function buildRoom(
           updateBossLabel();
 
           if (result.defeated) {
+            if (seed.boss) {
+              readGameState().recordBestiary({
+                enemyKey: `issue:${seed.boss.issueNumber}`,
+                name: seed.boss.name,
+                archetype: seed.boss.archetype,
+                sourceType: 'issue',
+                defeats: 1,
+                ...(seed.boss.sourceUrl ? { sourceUrl: seed.boss.sourceUrl } : {}),
+              });
+            }
             destroyTelegraph();
             for (const hazard of hazards) k.destroy(hazard.object);
             hazards.length = 0;
@@ -840,6 +861,14 @@ function buildRoom(
           mob.blueprint.shards,
           mob.blueprint.name
         );
+        readGameState().recordBestiary({
+          enemyKey: mob.blueprint.id,
+          name: mob.blueprint.name,
+          archetype: mob.blueprint.kind,
+          sourceType: 'commit',
+          defeats: 1,
+          ...(mob.blueprint.sourceUrl ? { sourceUrl: mob.blueprint.sourceUrl } : {}),
+        });
         k.destroy(mob.object);
         mobs.splice(index, 1);
       }
@@ -944,5 +973,6 @@ export function startKaplayDungeon(
  * empty scene instead of calling quit().
  */
 export function stopKaplayDungeon(): void {
+  MusicSynth.stop();
   engineState.game?.go('idle');
 }
