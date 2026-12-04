@@ -5,7 +5,10 @@ import { fetchRepoData, getSandboxData, setSandboxMode } from '../services/githu
 import {
   buildMonsterQueue,
   calculateMaxHp,
+  calculatePassives,
+  calculateRepoLevel,
   calculateXp,
+  type DeveloperPassives,
   createTrainingDummy,
   deriveWeaponClass,
   mapToCombatEvents,
@@ -35,6 +38,19 @@ const MAX_LOG_ENTRIES = 100;
 const XP_PER_LEVEL_STEP = 100;
 const PR_XP = 50;
 
+export interface RunStats {
+  damage: number;
+  attackSpeed: number;
+  defense: number;
+  energy: number;
+}
+
+export interface SkillCooldowns {
+  revert: number;
+  forcePush: number;
+  cherryPick: number;
+}
+
 export interface GameStoreActions {
   connect: (slug: string, pat?: string) => Promise<void>;
   launchSandbox: () => void;
@@ -48,6 +64,11 @@ export interface GameStoreActions {
   damageActiveMonster: (damage: number) => { defeated: boolean; monster: MonsterEntity | null };
   awardLoot: (xp: number, gold: number, shards: number, monsterName: string) => void;
   enterRoom: (roomId: string) => void;
+  upgradeStat: (stat: keyof RunStats) => void;
+  healHero: (amount: number) => void;
+  setEnergy: (energy: number) => void;
+  spendEnergy: (amount: number) => boolean;
+  setSkillCooldowns: (cooldowns: SkillCooldowns) => void;
   loadGitHubSession: () => Promise<void>;
   signOut: () => Promise<void>;
   disconnect: () => void;
@@ -64,6 +85,11 @@ export interface GameStoreState extends GameStore, GameStoreActions {
   visitedRoomIds: string[];
   githubUser: GitHubUser | null;
   repositories: UserRepoSummary[];
+  runStats: RunStats;
+  passives: DeveloperPassives;
+  energy: number;
+  maxEnergy: number;
+  skillCooldowns: SkillCooldowns;
   /** True while the engine is playing a hero attack animation. Transient, never persisted. */
   attacking: boolean;
 }
@@ -114,6 +140,17 @@ function initialData(): GameStoreData {
     visitedRoomIds: [],
     githubUser: null,
     repositories: [],
+    runStats: { damage: 0, attackSpeed: 0, defense: 0, energy: 0 },
+    passives: {
+      xpMultiplier: 1,
+      goldBonus: 0,
+      damageReduction: 0,
+      maxHpBonus: 0,
+      title: 'Adventurer',
+    },
+    energy: 100,
+    maxEnergy: 100,
+    skillCooldowns: { revert: 0, forcePush: 0, cherryPick: 0 },
     attacking: false,
   };
 }
@@ -154,7 +191,7 @@ function commitXp(commit: RawCommit): number {
 
 function awardXp(hero: HeroState, xp: number): HeroState {
   const total = hero.xp + xp;
-  return { ...hero, xp: total, level: levelFromXp(total) };
+  return { ...hero, xp: total, level: Math.max(hero.level, levelFromXp(total)) };
 }
 
 /** Namespaced dedupe key so sandbox issue numbers cannot collide with live repositories. */
@@ -284,6 +321,7 @@ interface MappedRepo {
   activeMonster: MonsterEntity | null;
   monsterQueue: MonsterEntity[];
   dungeonSeed: DungeonSeed;
+  passives: DeveloperPassives;
   events: CombatEvent[];
   logEntries: CombatLogEntry[];
 }
@@ -291,18 +329,27 @@ interface MappedRepo {
 function mapRepoData(data: RepoData, hero: HeroState, processedIds: Set<string>): MappedRepo {
   const newCommits = data.commits.filter((commit) => !processedIds.has(commit.sha));
   const newPrs = data.mergedPrs.filter((pr) => !processedIds.has(String(pr.id)));
-  const { totalXp, newProcessedIds } = calculateXp(data.commits, data.mergedPrs, processedIds);
+  const passives = calculatePassives(data);
+  const { totalXp: rawXp, newProcessedIds } = calculateXp(
+    data.commits,
+    data.mergedPrs,
+    processedIds
+  );
+  const totalXp = Math.round(rawXp * passives.xpMultiplier);
 
-  const maxHp = calculateMaxHp(
+  const maxHp = Math.round(
+    calculateMaxHp(
     data.closedIssueCount,
     data.closedIssueCount + data.openIssueCount,
-    data.hasReadme,
-    data.hasCiWorkflows
+      data.hasReadme,
+      data.hasCiWorkflows
+    ) *
+      (1 + passives.maxHpBonus)
   );
 
   const queue = pendingMonsters(data.openIssues, processedIds, data.slug);
   const xp = hero.xp + totalXp;
-  const level = levelFromXp(xp);
+  const level = Math.max(levelFromXp(xp), calculateRepoLevel(data));
   const events = mapToCombatEvents(newCommits, newPrs, []);
   const dungeonSeed = buildDungeonSeed({
     repo: data.slug,
@@ -338,6 +385,7 @@ function mapRepoData(data: RepoData, hero: HeroState, processedIds: Set<string>)
       weaponClass: deriveWeaponClass(data.primaryLanguage),
     },
     processedIds: newProcessedIds,
+    passives,
     ...combatState(queue),
     dungeonSeed,
     events,
@@ -491,11 +539,12 @@ export const useGameStore = create<GameStoreState>()(
 
       damageHero: (damage, monsterName) => {
         const state = get();
-        const hp = Math.max(0, state.hero.hp - damage);
+        const reduced = Math.max(1, Math.round(damage * (1 - state.passives.damageReduction)));
+        const hp = Math.max(0, state.hero.hp - reduced);
         const defeated = hp === 0;
         const attackLog = createLogEntry('combat.monsterAttacks', {
           monster: monsterName,
-          damage,
+          damage: reduced,
         });
         const logEntries = defeated
           ? [createLogEntry('combat.heroDefeated', { hero: state.hero.name }), attackLog]
@@ -507,6 +556,37 @@ export const useGameStore = create<GameStoreState>()(
         });
         return defeated;
       },
+
+      upgradeStat: (stat) => {
+        const state = get();
+        const cost = 3 + state.runStats[stat] * 2;
+        if (state.hero.shards < cost) return;
+        const runStats = { ...state.runStats, [stat]: state.runStats[stat] + 1 };
+        const maxEnergy = 100 + runStats.energy * 10;
+        set({
+          hero: { ...state.hero, shards: state.hero.shards - cost },
+          runStats,
+          maxEnergy,
+          energy: Math.min(maxEnergy, state.energy),
+        });
+      },
+
+      healHero: (amount) =>
+        set((state) => ({
+          hero: { ...state.hero, hp: Math.min(state.hero.maxHp, state.hero.hp + amount) },
+        })),
+
+      setEnergy: (energy) =>
+        set((state) => ({ energy: Math.max(0, Math.min(state.maxEnergy, energy)) })),
+
+      spendEnergy: (amount) => {
+        const state = get();
+        if (state.energy < amount) return false;
+        set({ energy: state.energy - amount });
+        return true;
+      },
+
+      setSkillCooldowns: (skillCooldowns) => set({ skillCooldowns }),
 
       loadGitHubSession: async () => {
         const user = await fetchServerSession();
@@ -553,7 +633,7 @@ export const useGameStore = create<GameStoreState>()(
           : state.processedIds;
 
         set({
-          hero: { ...state.hero, gold: state.hero.gold + defeated.goldReward },
+          hero: { ...state.hero, gold: state.hero.gold + Math.round(defeated.goldReward * (1 + state.passives.goldBonus)) },
           activeMonster: outcome.activeMonster,
           monsterQueue: outcome.monsterQueue,
           processedIds,
@@ -586,7 +666,11 @@ export const useGameStore = create<GameStoreState>()(
         }
 
         set({
-          hero: { ...hero, gold: hero.gold + gold, shards: hero.shards + shards },
+          hero: {
+            ...hero,
+            gold: hero.gold + Math.round(gold * (1 + state.passives.goldBonus)),
+            shards: hero.shards + shards,
+          },
           combatLog: [...logEntries, ...state.combatLog].slice(0, MAX_LOG_ENTRIES),
         });
       },
@@ -618,6 +702,17 @@ export const useGameStore = create<GameStoreState>()(
           dungeonSeed: null,
           currentRoomId: null,
           visitedRoomIds: [],
+          runStats: { damage: 0, attackSpeed: 0, defense: 0, energy: 0 },
+          passives: {
+            xpMultiplier: 1,
+            goldBonus: 0,
+            damageReduction: 0,
+            maxHpBonus: 0,
+            title: 'Adventurer',
+          },
+          energy: 100,
+          maxEnergy: 100,
+          skillCooldowns: { revert: 0, forcePush: 0, cherryPick: 0 },
           attacking: false,
         });
       },

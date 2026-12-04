@@ -35,7 +35,13 @@
     "unmute": "Activar sonido",
     "shards": "Fragmentos de código",
     "minimap": "Minimapa",
-    "minimapLabel": "Minimapa de la mazmorra"
+    "minimapLabel": "Minimapa de la mazmorra",
+    "forge": "Forja",
+    "damage": "Daño",
+    "attackSpeed": "Velocidad",
+    "defense": "Defensa",
+    "energy": "Energía",
+    "skills": "Habilidades"
   },
   "combat": {
     "heroAttacks": "{{hero}} ataca a {{monster}} causando {{damage}} de daño.",
@@ -75,5 +81,10 @@
     "debtSlime": "Limo de Deuda",
     "mysteryCrawler": "Reptador Misterioso",
     "trainingDummy": "Dummy de Entrenamiento"
+  },
+  "skill": {
+    "revert": "Git Revert",
+    "forcePush": "Force Push",
+    "cherryPick": "Cherry-Pick"
   }
 }

@@ -177,6 +177,7 @@ function buildRoom(
   ]);
 
   const mobs: MobState[] = [];
+  const allyObjects: KaplayObject[] = [];
   const spawnMob = (blueprint: EnemyBlueprint, x: number, y: number) => {
     const object = k.add([
       k.rect(blueprint.size, blueprint.size),
@@ -243,6 +244,19 @@ function buildRoom(
       ? { name: activeMonster.name, hp: activeMonster.hp, maxHp: activeMonster.maxHp }
       : seed.boss
     : null;
+  if (boss && (seed.allies ?? 0) > 0) {
+    for (let index = 0; index < Math.min(3, seed.allies ?? 0); index += 1) {
+      allyObjects.push(
+        k.add([
+          k.rect(12, 12),
+          k.pos(playerSpawn.x + index * 18, playerSpawn.y + 26),
+          k.color('#D4AF37'),
+          k.area(),
+        ])
+      );
+    }
+  }
+
   const profile = bossProfile(activeMonster?.archetype ?? 'mysteryCrawler');
   const bossPoint = {
     x: layout.width * TILE - 5 * TILE,
@@ -300,6 +314,10 @@ function buildRoom(
   let invulnerableTimer = 0;
   let hitStop = 0;
   let trapCooldown = 0;
+  let skillCooldowns = { revert: 0, forcePush: 0, cherryPick: 0 };
+  let energyTimer = 0;
+  let history: Array<{ x: number; y: number; t: number }> = [];
+  let allyTimer = 0;
 
   const clampPoint = (point: Point): Point => ({
     x: Math.max(TILE * 1.5, Math.min(layout.width * TILE - TILE * 1.5, point.x)),
@@ -539,6 +557,27 @@ function buildRoom(
       }
     }
 
+    history.push({ x: positionOf(player).x, y: positionOf(player).y, t: k.time() });
+    history = history.filter((point) => k.time() - point.t <= 2.2);
+    skillCooldowns.revert = Math.max(0, skillCooldowns.revert - k.dt());
+    skillCooldowns.forcePush = Math.max(0, skillCooldowns.forcePush - k.dt());
+    skillCooldowns.cherryPick = Math.max(0, skillCooldowns.cherryPick - k.dt());
+    energyTimer -= k.dt();
+    if (energyTimer <= 0) {
+      const state = readGameState();
+      state.setEnergy(state.energy + 5);
+      state.setSkillCooldowns({ ...skillCooldowns });
+      energyTimer = 0.5;
+    }
+    allyTimer -= k.dt();
+    if (allyTimer <= 0 && bossObject && allyObjects.length > 0) {
+      for (const _ally of allyObjects) {
+        readGameState().damageActiveMonster(8);
+        floatingText(k, positionOf(bossObject).x, positionOf(bossObject).y - 20, '-8', '#D4AF37');
+      }
+      allyTimer = 1;
+    }
+
     hitStop = Math.max(0, hitStop - k.dt());
     dashCooldown = Math.max(0, dashCooldown - k.dt());
     transitionCooldown = Math.max(0, transitionCooldown - k.dt());
@@ -622,11 +661,12 @@ function buildRoom(
 
   k.onKeyPress('space', () => {
     if (attackCooldown > 0 || hitStop > 0) return;
-    attackCooldown = 0.35;
+    attackCooldown = 0.35 / (1 + readGameState().runStats.attackSpeed * 0.08);
 
     const hero = readGameState().hero;
     const crit = Math.random() < 0.15;
-    const damage = (ATTACK_DAMAGE + hero.level * 2) * (crit ? 2 : 1);
+    const damage =
+      (ATTACK_DAMAGE + hero.level * 2 + readGameState().runStats.damage * 3) * (crit ? 2 : 1);
     let hit = false;
 
     for (let index = mobs.length - 1; index >= 0; index -= 1) {
@@ -742,6 +782,83 @@ function buildRoom(
         '#8A8A8A'
       );
     }
+  });
+
+  k.onKeyPress('1', () => {
+    if (skillCooldowns.revert > 0 || !readGameState().spendEnergy(20)) return;
+    const target = history[0];
+    if (target) {
+      const pos = positionOf(player);
+      pos.x = target.x;
+      pos.y = target.y;
+    }
+    readGameState().healHero(Math.round(readGameState().hero.maxHp * 0.15));
+    skillCooldowns.revert = 12;
+    floatingText(k, positionOf(player).x, positionOf(player).y - 24, 'REVERT', '#D4AF37');
+  });
+
+  k.onKeyPress('2', () => {
+    if (skillCooldowns.forcePush > 0 || !readGameState().spendEnergy(30)) return;
+    skillCooldowns.forcePush = 10;
+    for (let index = mobs.length - 1; index >= 0; index -= 1) {
+      const mob = mobs[index];
+      if (!mob) continue;
+      const dx = positionOf(mob.object).x - positionOf(player).x;
+      const dy = positionOf(mob.object).y - positionOf(player).y;
+      const distance = Math.hypot(dx, dy);
+      if (distance > 110 || dx * facing.x + dy * facing.y <= 0) continue;
+      mob.hp -= 25;
+      moveObjectByVec(mob.object, { x: dx * 2, y: dy * 2 });
+      if (mob.hp <= 0) {
+        readGameState().awardLoot(
+          mob.blueprint.xp,
+          mob.blueprint.gold,
+          mob.blueprint.shards,
+          mob.blueprint.name
+        );
+        k.destroy(mob.object);
+        mobs.splice(index, 1);
+      }
+    }
+    if (bossObject && Math.hypot(positionOf(bossObject).x - positionOf(player).x, positionOf(bossObject).y - positionOf(player).y) < 140) {
+      readGameState().damageActiveMonster(25);
+    }
+    k.shake(4);
+    floatingText(k, positionOf(player).x, positionOf(player).y - 24, 'FORCE PUSH', '#D4AF37');
+  });
+
+  k.onKeyPress('3', () => {
+    if (skillCooldowns.cherryPick > 0 || !readGameState().spendEnergy(15)) return;
+    skillCooldowns.cherryPick = 8;
+    let nearest: MobState | null = null;
+    let nearestDistance = 150;
+    for (const mob of mobs) {
+      const distance = Math.hypot(
+        positionOf(mob.object).x - positionOf(player).x,
+        positionOf(mob.object).y - positionOf(player).y
+      );
+      if (distance < nearestDistance) {
+        nearest = mob;
+        nearestDistance = distance;
+      }
+    }
+    if (nearest) {
+      nearest.hp -= 35;
+      if (nearest.hp <= 0) {
+        readGameState().awardLoot(
+          nearest.blueprint.xp,
+          nearest.blueprint.gold,
+          nearest.blueprint.shards,
+          nearest.blueprint.name
+        );
+        k.destroy(nearest.object);
+        mobs.splice(mobs.indexOf(nearest), 1);
+      }
+    } else if (bossObject) {
+      readGameState().damageActiveMonster(35);
+    }
+    readGameState().healHero(10);
+    floatingText(k, positionOf(player).x, positionOf(player).y - 24, 'CHERRY-PICK', '#D4AF37');
   });
 
   k.onKeyPress('shift', () => {

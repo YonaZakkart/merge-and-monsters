@@ -217,6 +217,10 @@ export function buildDungeonSeed(input: DungeonInput): DungeonSeed {
   const { repo, ref, tree, commits, openIssues, mergedPrs, openPrs } = input;
   const seedNumber = hashString(`${repo}@${ref}`);
   const seed = seedNumber.toString(16).padStart(8, '0');
+  const allies = Math.min(
+    3,
+    commits.filter((commit) => /Co-authored-by:/i.test(commit.message)).length
+  );
   const rng = createRng(seedNumber);
 
   const folders = topLevelFolders(tree).slice(0, MAX_FOLDER_ROOMS);
@@ -284,5 +288,6 @@ export function buildDungeonSeed(input: DungeonInput): DungeonSeed {
     seed,
     rooms,
     boss,
+    allies,
   };
 }

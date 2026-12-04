@@ -216,6 +216,7 @@ the version starts and are linked to the version epic.
 | No. | File | Branch | Status |
 |-----|------|--------|--------|
 | 32 | `history/v0.4.0/32-feature-account-ux.md` | `feat/0.4.0-account-ux` | Merged |
+| 33 | `history/v0.4.0/33-feature-rpg-skills.md` | `feat/0.4.0-rpg-skills` | Merged |
 
 ### Version `0.3.0` — `history/v0.3.0/`
 
@@ -312,3 +313,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-04 | R31 fixed Render: server builds as CommonJS, Prisma requires correctly, Node pinned to 22.12.0, and `0.3.1` released. |
 | 2026-12-04 | Roadmap restructured: v0.4 adds account UX, repo picker, developer passives, repo-health levels, and UI polish; new v0.5 covers branch graphs and technical-debt biomes. |
 | 2026-12-04 | R32 started v0.4.0: GitHub identity, repo picker, explore-by-URL, account header, and modal UX. |
+| 2026-12-04 | R33 added repository-derived level/passives, forge stats, energy, three Git skills, co-author allies, and HUD panels. |

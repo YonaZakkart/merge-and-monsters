@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CombatLog } from './components/CombatLog';
+import { ForgePanel } from './components/ForgePanel';
 import { HeroHud } from './components/HeroHud';
 import { Minimap } from './components/Minimap';
 import { RepoConnectModal } from './components/RepoConnectModal';
 import { SandboxControls } from './components/SandboxControls';
+import { SkillBar } from './components/SkillBar';
 import { GameLoop } from './engine/GameLoop';
 import { startKaplayDungeon, stopKaplayDungeon } from './game-engine/KaplayDungeon';
 import { useGameStore } from './store/useGameStore';
@@ -114,6 +116,7 @@ function App() {
         <aside className="flex shrink-0 flex-col gap-4 lg:w-64">
           <HeroHud />
           <Minimap />
+          <ForgePanel />
         </aside>
 
         <section className="flex min-w-0 flex-1 flex-col gap-4">
@@ -137,6 +140,7 @@ function App() {
               </p>
             ) : null}
           </div>
+          <SkillBar />
           <SandboxControls />
           <CombatLog />
         </section>
