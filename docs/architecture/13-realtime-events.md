@@ -160,7 +160,7 @@ model EventOutbox {
 
 ## 11. References
 
-- `docs/adr/v0.8.0/13-realtime-sse.md`
+- `docs/adr/v0.7.0/13-realtime-sse.md`
 - `docs/architecture/11-backend-auth-persistence.md`
 - `docs/architecture/12-deployment.md`
 - `docs/roadmap/v0.8.0/README.md`

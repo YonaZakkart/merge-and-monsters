@@ -1,10 +1,10 @@
 # Roadmap — Version 0.8.0
 
-**Version**: 0.8.0
+**Version**: 0.7.0
 **Theme**: Live Sync with GitHub Webhooks and CI/CD Events
 **Status**: Planned
 **Epic issue**: [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18)
-**Depends on**: 0.6.0
+**Depends on**: 0.6.2
 **Integration branch**: `dev`
 **Last updated**: 2026-12-01
 
@@ -121,7 +121,7 @@ Events that arrive before a run starts are queued and applied on the next room e
 4. No polling loop remains for live events.
 5. Threat model and operations runbook are documented.
 6. `pnpm build`, `pnpm typecheck`, `pnpm biome check .`, and `pnpm test` pass.
-7. `dev` merges into `main` and `v0.8.0` is tagged.
+7. `dev` merges into `main` and `v0.7.0` is tagged.
 
 ---
 
@@ -150,5 +150,5 @@ Events that arrive before a run starts are queued and applied on the next room e
 
 - `docs/roadmap/README.md`
 - `docs/architecture/13-realtime-events.md`
-- `docs/adr/v0.8.0/13-realtime-sse.md`
+- `docs/adr/v0.7.0/13-realtime-sse.md`
 - `docs/architecture/12-deployment.md`
