@@ -2,8 +2,8 @@
 
 **Project**: Merge & Monsters
 **Last updated**: 2026-12-01
-**Stable version**: `0.6.2` (released)
-**In development**: `0.7.0` (planned)
+**Stable version**: `0.7.0` (released)
+**In development**: `1.0.0` (planned)
 **Branches**: `main` (released versions) and `dev` (integration)
 
 > Entry point for agents: `.kiro/steering/agents.md`. Work conventions: `.kiro/steering/conventions.md`.
@@ -138,7 +138,7 @@ tracking.
 | 0.4.0 | RPG progression, account UX, Git skills, inventory | Released | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
 | 0.5.0 | Repository graph and technical-debt biomes | Released | [#58](https://github.com/YonaZakkart/merge-and-monsters/issues/58) |
 | 0.6.0 | Multi-repo persistence, bestiary, audio | Released | [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17) |
-| 0.7.0 | Live sync with webhooks and CI/CD events | Planned | [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18) |
+| 0.7.0 | Live sync with webhooks and CI/CD events | Released | [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18) |
 | 1.0.0 | Campaign, polish, and profile card | Planned | [#19](https://github.com/YonaZakkart/merge-and-monsters/issues/19) |
 
 ### Version `0.1.0` — `roadmap/v0.1.0/`
@@ -219,6 +219,7 @@ the version starts and are linked to the version epic.
 | 38 | `history/v0.6.0/38-chore-release-0.6.0.md` | `chore/release-0.6.0` | Merged |
 | 39 | `history/v0.6.0/39-fix-map-fidelity.md` | `fix/0.6.1-map-fidelity` | Merged |
 | 40 | `history/v0.6.0/40-fix-room-flow.md` | `fix/0.6.2-room-flow` | Merged |
+| 41 | `history/v0.7.0/41-feature-live-sync.md` | `feat/0.7.0-live-sync` | Merged |
 
 ### Version `0.5.0` — `history/v0.5.0/`
 
@@ -338,3 +339,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-04 | R38 released `0.6.0`: version bump, README/docs, tag `v0.6.0`, and GitHub Release. |
 | 2026-12-04 | R39 fixed map fidelity: branch/PR graph edges, progressive minimap discovery, and one mob per branch commit (30 commits → 30 mobs). Released `0.6.1`. |
 | 2026-12-04 | R40 made branch rooms a continuous chain with guaranteed doors and fallback mobs; added the repository banner; next milestone corrected to `0.7.0`. Released `0.6.2`. |
+| 2026-12-04 | R41 added GitHub webhooks, HMAC verification, SSE, and live game events. Released `0.7.0`. |
