@@ -1,5 +1,10 @@
 import { Octokit } from '@octokit/rest';
 import { readEtagCache, writeEtagCache } from '../lib/etagCache';
+import {
+  ServerRateLimitError,
+  ServerUnauthorizedError,
+  fetchRepoDataFromServer,
+} from './serverClient';
 import type { RepoTreeEntry } from '../shared/contracts';
 import type { RawCommit, RawIssue, RawPr, RepoData } from '../types';
 
@@ -326,6 +331,17 @@ async function fetchTree(
 
 export async function fetchRepoData(slug: string, pat?: string): Promise<RepoData> {
   if (sandboxMode) return getSandboxData();
+
+  if (!pat) {
+    try {
+      return await fetchRepoDataFromServer(slug);
+    } catch (error) {
+      if (error instanceof ServerRateLimitError) throw new RateLimitError(429);
+      if (!(error instanceof ServerUnauthorizedError)) {
+        // The server may not be running in local client-only mode; fall back to anonymous GitHub.
+      }
+    }
+  }
 
   const { owner, repo } = parseSlug(slug);
   const octokit = new Octokit(pat ? { auth: pat } : {});

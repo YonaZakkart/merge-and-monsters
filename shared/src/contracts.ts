@@ -1,4 +1,4 @@
-import type { MonsterArchetype } from '../types';
+import type { MonsterArchetype } from './types';
 
 /** Repository folder families that become dungeon biomes. */
 export type Biome =

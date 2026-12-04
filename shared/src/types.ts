@@ -1,4 +1,4 @@
-import type { RepoTreeEntry } from '../shared/contracts';
+import type { RepoTreeEntry } from './contracts';
 
 // ============================================================================
 // Weapon classes (based on repository primary language)
@@ -46,6 +46,8 @@ export interface RawPr {
   merged_at: string | null;
   user: { login: string };
   labels: Array<{ name: string }>;
+  draft?: boolean;
+  mergeable?: boolean | null;
 }
 
 export interface RawIssue {
@@ -67,6 +69,7 @@ export interface RepoData {
   hasCiWorkflows: boolean;
   commits: RawCommit[];
   mergedPrs: RawPr[];
+  openPrs?: RawPr[];
   openIssues: RawIssue[];
   tree: RepoTreeEntry[];
 }

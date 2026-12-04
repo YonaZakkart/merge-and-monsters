@@ -16,7 +16,8 @@
     "slugLabel": "Repository",
     "patLabel": "Personal access token",
     "connecting": "Connecting...",
-    "errorInvalidSlug": "Enter a repository as owner/repo."
+    "errorInvalidSlug": "Enter a repository as owner/repo.",
+    "githubLogin": "Sign in with GitHub"
   },
   "hud": {
     "hero": "Hero",

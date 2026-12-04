@@ -95,6 +95,13 @@ export function RepoConnectModal() {
           {t('connect.title')}
         </h2>
 
+        <a
+          href="/api/auth/login"
+          className="mb-4 block rounded border border-gold/40 px-3 py-2 text-center text-sm text-gold hover:border-gold"
+        >
+          {t('connect.githubLogin')}
+        </a>
+
         {errorKey ? (
           <p
             role="alert"
