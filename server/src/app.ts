@@ -125,6 +125,101 @@ app.get('/api/me', async (c) => {
   });
 });
 
+app.get('/api/progress', async (c) => {
+  if (!prisma) return c.json({ code: 'database_not_configured' }, 503);
+  const session = await readSession(c, prisma);
+  if (!session) return c.json({ code: 'unauthorized' }, 401);
+  const profile = await prisma.heroProfile.upsert({
+    where: { userId: session.userId },
+    create: { userId: session.userId },
+    update: {},
+  });
+  const bestiary = await prisma.bestiaryEntry.findMany({
+    where: { userId: session.userId },
+    orderBy: { firstDefeatedAt: 'desc' },
+  });
+  return c.json({
+    level: profile.level,
+    xp: profile.xp,
+    gold: profile.gold,
+    shards: profile.shards,
+    bestiary,
+  });
+});
+
+app.put('/api/progress', async (c) => {
+  if (!prisma) return c.json({ code: 'database_not_configured' }, 503);
+  const session = await readSession(c, prisma);
+  if (!session) return c.json({ code: 'unauthorized' }, 401);
+  const body = (await c.req.json()) as {
+    level?: number;
+    xp?: number;
+    gold?: number;
+    shards?: number;
+    bestiary?: Array<{
+      enemyKey: string;
+      name: string;
+      archetype: string;
+      sourceType: string;
+      sourceUrl?: string;
+      defeats: number;
+    }>;
+  };
+
+  await prisma.heroProfile.upsert({
+    where: { userId: session.userId },
+    create: {
+      userId: session.userId,
+      level: body.level ?? 1,
+      xp: body.xp ?? 0,
+      gold: body.gold ?? 0,
+      shards: body.shards ?? 0,
+    },
+    update: {
+      level: body.level ?? 1,
+      xp: body.xp ?? 0,
+      gold: body.gold ?? 0,
+      shards: body.shards ?? 0,
+    },
+  });
+
+  for (const entry of body.bestiary ?? []) {
+    await prisma.bestiaryEntry.upsert({
+      where: { userId_enemyKey: { userId: session.userId, enemyKey: entry.enemyKey } },
+      create: {
+        userId: session.userId,
+        enemyKey: entry.enemyKey,
+        name: entry.name,
+        archetype: entry.archetype,
+        sourceType: entry.sourceType,
+        sourceUrl: entry.sourceUrl ?? null,
+        defeats: entry.defeats,
+      },
+      update: {
+        name: entry.name,
+        archetype: entry.archetype,
+        sourceType: entry.sourceType,
+        sourceUrl: entry.sourceUrl ?? null,
+        defeats: entry.defeats,
+      },
+    });
+  }
+
+  return c.json({ ok: true });
+});
+
+app.get('/api/bestiary', async (c) => {
+  if (!prisma) return c.json({ code: 'database_not_configured' }, 503);
+  const session = await readSession(c, prisma);
+  if (!session) return c.json({ code: 'unauthorized' }, 401);
+  return c.json(
+    await prisma.bestiaryEntry.findMany({
+      where: { userId: session.userId },
+      orderBy: { firstDefeatedAt: 'desc' },
+    })
+  );
+});
+
 app.get('/api/repos', async (c) => {
   if (!prisma) return c.json({ code: 'database_not_configured' }, 503);
   const session = await readSession(c, prisma);

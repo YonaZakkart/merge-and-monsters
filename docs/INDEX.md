@@ -211,6 +211,12 @@ the version starts and are linked to the version epic.
 | 12 | `history/v0.1.0/12-chore-review-phase-1.md` | `chore/0.1.0-review-phase-1` | Merged |
 | 13 | `history/v0.1.0/13-chore-release-0.1.0.md` | `chore/release-0.1.0` | Merged |
 
+### Version `0.6.0` — `history/v0.6.0/`
+
+| No. | File | Branch | Status |
+|-----|------|--------|--------|
+| 37 | `history/v0.6.0/37-feature-persistence-bestiary.md` | `feat/0.6.0-persistence-bestiary` | Merged |
+
 ### Version `0.5.0` — `history/v0.5.0/`
 
 | No. | File | Branch | Status |
@@ -325,3 +331,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-04 | R34 released `0.4.0`: version bump, README/docs, tag `v0.4.0`, and GitHub Release. |
 | 2026-12-04 | R35 added branch/PR room graphs and technical-debt biomes (caves, swamp, wasteland, archives). |
 | 2026-12-04 | R36 released `0.5.0`: version bump, README/docs, tag `v0.5.0`, and GitHub Release. |
+| 2026-12-04 | R37 added HeroProfile/BestiaryEntry persistence, progress API, Bestiary panel, and chiptune music. |

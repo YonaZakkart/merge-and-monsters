@@ -15,10 +15,13 @@ import {
 } from '../services/telemetryMapper';
 import type { DungeonSeed } from '../shared/contracts';
 import {
+  type BestiaryEntry,
   type GitHubUser,
   type UserRepoSummary,
+  fetchCloudProgress,
   fetchServerSession,
   fetchUserRepos,
+  saveCloudProgress,
 } from '../services/serverClient';
 import type {
   CombatEvent,
@@ -70,6 +73,9 @@ export interface GameStoreActions {
   spendEnergy: (amount: number) => boolean;
   setSkillCooldowns: (cooldowns: SkillCooldowns) => void;
   loadGitHubSession: () => Promise<void>;
+  loadCloudProgress: () => Promise<void>;
+  saveCloudProgress: () => Promise<void>;
+  recordBestiary: (entry: BestiaryEntry) => void;
   signOut: () => Promise<void>;
   disconnect: () => void;
   advanceMonsterQueue: () => void;
@@ -85,6 +91,7 @@ export interface GameStoreState extends GameStore, GameStoreActions {
   visitedRoomIds: string[];
   githubUser: GitHubUser | null;
   repositories: UserRepoSummary[];
+  bestiary: BestiaryEntry[];
   runStats: RunStats;
   passives: DeveloperPassives;
   energy: number;
@@ -140,6 +147,7 @@ function initialData(): GameStoreData {
     visitedRoomIds: [],
     githubUser: null,
     repositories: [],
+    bestiary: [],
     runStats: { damage: 0, attackSpeed: 0, defense: 0, energy: 0 },
     passives: {
       xpMultiplier: 1,
@@ -598,6 +606,48 @@ export const useGameStore = create<GameStoreState>()(
         set({ githubUser: user, repositories });
       },
 
+      loadCloudProgress: async () => {
+        const progress = await fetchCloudProgress();
+        if (!progress) return;
+        set((state) => ({
+          hero: {
+            ...state.hero,
+            level: progress.level,
+            xp: progress.xp,
+            gold: progress.gold,
+            shards: progress.shards,
+          },
+          bestiary: progress.bestiary,
+        }));
+      },
+
+      saveCloudProgress: async () => {
+        const state = get();
+        if (!state.githubUser) return;
+        await saveCloudProgress({
+          level: state.hero.level,
+          xp: state.hero.xp,
+          gold: state.hero.gold,
+          shards: state.hero.shards,
+          bestiary: state.bestiary,
+        });
+      },
+
+      recordBestiary: (entry) =>
+        set((state) => {
+          const existing = state.bestiary.find((item) => item.enemyKey === entry.enemyKey);
+          if (existing) {
+            return {
+              bestiary: state.bestiary.map((item) =>
+                item.enemyKey === entry.enemyKey
+                  ? { ...item, defeats: item.defeats + 1, name: entry.name }
+                  : item
+              ),
+            };
+          }
+          return { bestiary: [{ ...entry, defeats: 1 }, ...state.bestiary] };
+        }),
+
       signOut: async () => {
         try {
           await fetch('/api/auth/logout', { method: 'POST' });
@@ -702,6 +752,7 @@ export const useGameStore = create<GameStoreState>()(
           dungeonSeed: null,
           currentRoomId: null,
           visitedRoomIds: [],
+          bestiary: [],
           runStats: { damage: 0, attackSpeed: 0, defense: 0, energy: 0 },
           passives: {
             xpMultiplier: 1,
