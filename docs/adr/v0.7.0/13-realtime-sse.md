@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-01
 **Status**: Accepted
-**Version**: 0.8.0
+**Version**: 0.7.0
 **Area**: realtime
 
 ---
@@ -64,4 +64,4 @@ Use **Server-Sent Events (SSE)** as the first realtime transport:
 
 - `docs/architecture/13-realtime-events.md`
 - `docs/architecture/12-deployment.md`
-- `docs/roadmap/v0.8.0/README.md`
+- `docs/roadmap/v0.7.0/README.md`
