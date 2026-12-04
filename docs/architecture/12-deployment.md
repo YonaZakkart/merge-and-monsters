@@ -53,7 +53,7 @@ Root scripts:
 ```
 
 - `client` builds to `client/dist`.
-- `server` builds to `server/dist`.
+- `server` builds to `server/dist` as CommonJS so `@prisma/client` loads correctly.
 - Hono uses `serveStatic` for `client/dist` with an SPA fallback for non-`/api` routes.
 - Hashed assets get long cache headers; `index.html` gets `no-cache`.
 
@@ -95,7 +95,7 @@ GitHub allows `localhost` callbacks natively, so the production flow is exercise
 
 | Setting | Value |
 |---------|-------|
-| Runtime | Node 22 |
+| Runtime | Node 22.12.0 (`.node-version`) |
 | Build command | `pnpm install --frozen-lockfile && pnpm build` |
 | Start command | `pnpm start` |
 | Health check | `/api/health` |
