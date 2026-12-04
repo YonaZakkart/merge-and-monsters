@@ -2,7 +2,7 @@
 
 **Project**: Merge & Monsters
 **Last updated**: 2026-12-01
-**Stable version**: `0.3.0` (released)
+**Stable version**: `0.3.1` (released)
 **In development**: `0.4.0` (planned)
 **Branches**: `main` (released versions) and `dev` (integration)
 
@@ -217,6 +217,7 @@ the version starts and are linked to the version epic.
 | 28 | `history/v0.3.0/28-feature-pr-boss.md` | `feat/0.3.0-pr-boss` | Merged |
 | 29 | `history/v0.3.0/29-docs-deployment.md` | `docs/0.3.0-deployment` | Merged |
 | 30 | `history/v0.3.0/30-chore-release-0.3.0.md` | `chore/release-0.3.0` | Merged |
+| 31 | `history/v0.3.0/31-fix-render-cjs.md` | `fix/0.3.1-render-cjs` | Merged |
 
 ### Version `0.2.0` — `history/v0.2.0/`
 
@@ -300,3 +301,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-04 | R28 mapped open/merged/dirty PRs to elites, loot, and traps; added boss archetype profiles. |
 | 2026-12-04 | R29 updated the public setup/deployment docs and added the ignored `private/despliegue.md` guide. |
 | 2026-12-04 | R30 released `0.3.0`: workspace version, README/docs, final regression, tag `v0.3.0`, and GitHub Release. |
+| 2026-12-04 | R31 fixed Render: server builds as CommonJS, Prisma requires correctly, Node pinned to 22.12.0, and `0.3.1` released. |
