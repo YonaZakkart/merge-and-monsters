@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String        @id @default(cuid())
+  githubId    String        @unique
+  login       String        @unique
+  avatarUrl   String?
+  tokenCipher Bytes?
+  createdAt   DateTime      @default(now())
+  sessions    Session[]
+  cacheEntries GithubCache[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model GithubCache {
+  id        String   @id @default(cuid())
+  userId    String
+  url       String
+  etag      String?
+  payload   Json
+  fetchedAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, url])
+}

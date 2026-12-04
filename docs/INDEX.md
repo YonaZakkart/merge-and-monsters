@@ -209,6 +209,12 @@ the version starts and are linked to the version epic.
 | 12 | `history/v0.1.0/12-chore-review-phase-1.md` | `chore/0.1.0-review-phase-1` | Merged |
 | 13 | `history/v0.1.0/13-chore-release-0.1.0.md` | `chore/release-0.1.0` | Merged |
 
+### Version `0.3.0` — `history/v0.3.0/`
+
+| No. | File | Branch | Status |
+|-----|------|--------|--------|
+| 27 | `history/v0.3.0/27-chore-monorepo.md` | `chore/0.3.0-monorepo` | Merged |
+
 ### Version `0.2.0` — `history/v0.2.0/`
 
 | No. | File | Branch | Status |
@@ -287,3 +293,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-01 | R24 completed T22: stress mode, FPS counter, merged wall runs, single floor rectangle, Kaplay chunk split, 60 FPS with 30 mobs, and 164 tests. |
 | 2026-12-01 | R25 fixed issue #43: `disconnect`, Change repository header button, locale strings, and tests. |
 | 2026-12-01 | R26 released `0.2.0`: version bump, public README and docs updated, final regression, tag `v0.2.0`, and GitHub Release. |
+| 2026-12-04 | R27 migrated to the client/server workspace, added Hono, Prisma/PostgreSQL, OAuth sessions, ETag cache, Docker, and the client server mode. |

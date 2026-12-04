@@ -26,7 +26,8 @@
     /* Path mapping */
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"],
+      "@mm/shared": ["../shared/src/index.ts"]
     }
   },
   "include": ["src"],

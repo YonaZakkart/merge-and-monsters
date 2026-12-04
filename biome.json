@@ -1,21 +1,13 @@
 {
   "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
-  "files": {
-    "ignore": ["dist", "coverage"]
-  },
-  "organizeImports": {
-    "enabled": true
-  },
+  "files": { "ignore": ["dist", "coverage", "client/dist", "server/dist", "node_modules"] },
+  "organizeImports": { "enabled": true },
   "linter": {
     "enabled": true,
     "rules": {
       "recommended": true,
-      "correctness": {
-        "noUnusedVariables": "error"
-      },
-      "style": {
-        "noNonNullAssertion": "off"
-      }
+      "correctness": { "noUnusedVariables": "error" },
+      "style": { "noNonNullAssertion": "off" }
     }
   },
   "formatter": {
@@ -27,10 +19,6 @@
     "lineEnding": "lf"
   },
   "javascript": {
-    "formatter": {
-      "quoteStyle": "single",
-      "trailingCommas": "es5",
-      "semicolons": "always"
-    }
+    "formatter": { "quoteStyle": "single", "trailingCommas": "es5", "semicolons": "always" }
   }
 }

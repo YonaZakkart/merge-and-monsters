@@ -8,11 +8,15 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),
+      '@mm/shared': resolve(__dirname, '../shared/src/index.ts'),
     },
   },
   server: {
     port: 5173,
     host: true,
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
   },
   build: {
     outDir: 'dist',
