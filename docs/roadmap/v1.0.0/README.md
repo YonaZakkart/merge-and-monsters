@@ -66,14 +66,14 @@ curve, and an ending:
 
 | ID | Task | Area | Depends on | Acceptance |
 |----|------|------|------------|------------|
-| T55 | Campaign world map | `engine`, `telemetry` | — | Repositories render as nodes with difficulty and unlock rules |
-| T56 | Final boss and tech-debt score | `engine`, `telemetry` | T55 | The most indebted repository produces the final boss |
-| T57 | Game feel polish | `engine` | — | Particles, floating numbers, hit-stop, and shake tuned |
-| T58 | Gamepad support | `engine` | T57 | Movement, attack, dash, and skills map to a standard gamepad |
-| T59 | Touch controls | `engine`, `ui` | T57 | Virtual stick and action buttons work on mobile |
-| T60 | Performance pass | `engine` | T57 | 60 FPS with 50+ entities on the reference laptop |
-| T61 | Badge and hero card endpoint | `backend`, `ui` | — | SVG/PNG renders level, class, and bosses for a README |
-| T62 | Balance, accessibility, and launch | `docs`, `deployment` | T55–T61 | Final regression, docs, tag, and release notes |
+| T65 | Campaign world map | `engine`, `telemetry` | — | Repositories render as nodes with difficulty and unlock rules |
+| T66 | Final boss and tech-debt score | `engine`, `telemetry` | T65 | The most indebted repository produces the final boss |
+| T67 | Game feel polish | `engine` | — | Particles, floating numbers, hit-stop, and shake tuned |
+| T68 | Gamepad support | `engine` | T67 | Movement, attack, dash, and skills map to a standard gamepad |
+| T69 | Touch controls | `engine`, `ui` | T67 | Virtual stick and action buttons work on mobile |
+| T70 | Performance pass | `engine` | T67 | 60 FPS with 50+ entities on the reference laptop |
+| T71 | Badge and hero card endpoint | `backend`, `ui` | — | SVG/PNG renders level, class, and bosses for a README |
+| T72 | Balance, accessibility, and launch | `docs`, `deployment` | T65–T71 | Final regression, docs, tag, and release notes |
 
 ---
 

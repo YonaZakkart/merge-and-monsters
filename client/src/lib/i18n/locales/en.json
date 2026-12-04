@@ -3,7 +3,8 @@
     "title": "Merge & Monsters",
     "canvasLabel": "Dungeon viewport",
     "engineError": "The dungeon engine could not start. Reload with ?engine=legacy to use the arena view.",
-    "changeRepo": "Change repository"
+    "changeRepo": "Change repository",
+    "signOut": "Sign out"
   },
   "connect": {
     "title": "Enter a GitHub Repository",
@@ -17,7 +18,11 @@
     "patLabel": "Personal access token",
     "connecting": "Connecting...",
     "errorInvalidSlug": "Enter a repository as owner/repo.",
-    "githubLogin": "Sign in with GitHub"
+    "githubLogin": "Sign in with GitHub",
+    "signedInAs": "Signed in as @{{login}}",
+    "yourRepos": "Your public repositories",
+    "selectRepo": "Select a repository",
+    "exploreOther": "Or explore another repository"
   },
   "hud": {
     "hero": "Hero",
@@ -30,7 +35,13 @@
     "unmute": "Unmute",
     "shards": "Code Shards",
     "minimap": "Minimap",
-    "minimapLabel": "Dungeon minimap"
+    "minimapLabel": "Dungeon minimap",
+    "forge": "Forge",
+    "damage": "Damage",
+    "attackSpeed": "Attack Speed",
+    "defense": "Defense",
+    "energy": "Energy",
+    "skills": "Skills"
   },
   "combat": {
     "heroAttacks": "{{hero}} attacks {{monster}} for {{damage}} damage.",
@@ -70,5 +81,10 @@
     "debtSlime": "Debt Slime",
     "mysteryCrawler": "Mystery Crawler",
     "trainingDummy": "Training Dummy"
+  },
+  "skill": {
+    "revert": "Git Revert",
+    "forcePush": "Force Push",
+    "cherryPick": "Cherry-Pick"
   }
 }

@@ -170,6 +170,26 @@ describe('buildDungeonSeed', () => {
     expect(seed.boss?.hp).toBe(seed.boss?.maxHp);
   });
 
+  it('counts co-authored commits as allies', () => {
+    const seed = buildDungeonSeed({
+      repo: 'octo/repo',
+      ref: 'HEAD',
+      tree: [{ path: 'src', type: 'tree' }],
+      commits: [
+        {
+          sha: 'coauthor',
+          message: 'feat: pair work\n\nCo-authored-by: Pair <pair@example.com>',
+          author: { login: 'dev', avatar_url: '' },
+          stats: { additions: 10, deletions: 0 },
+          date: new Date().toISOString(),
+        },
+      ],
+      openIssues: [],
+    });
+
+    expect(seed.allies).toBe(1);
+  });
+
   it('maps pull requests to elites, loot, and traps', () => {
     const seed = buildDungeonSeed({
       repo: 'octo/repo',

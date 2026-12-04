@@ -25,6 +25,8 @@ export function RepoConnectModal() {
   const { t } = useTranslation();
   const connect = useGameStore((state) => state.connect);
   const launchSandbox = useGameStore((state) => state.launchSandbox);
+  const githubUser = useGameStore((state) => state.githubUser);
+  const repositories = useGameStore((state) => state.repositories);
   const [slug, setSlug] = useState('');
   const [pat, setPat] = useState('');
   const [isConnecting, setIsConnecting] = useState(false);
@@ -95,12 +97,18 @@ export function RepoConnectModal() {
           {t('connect.title')}
         </h2>
 
-        <a
-          href="/api/auth/login"
-          className="mb-4 block rounded border border-gold/40 px-3 py-2 text-center text-sm text-gold hover:border-gold"
-        >
-          {t('connect.githubLogin')}
-        </a>
+        {githubUser ? (
+          <p className="mb-4 text-sm text-muted">
+            {t('connect.signedInAs', { login: githubUser.login })}
+          </p>
+        ) : (
+          <a
+            href="/api/auth/login"
+            className="mb-4 block rounded border border-gold/40 px-3 py-2 text-center text-sm text-gold hover:border-gold"
+          >
+            {t('connect.githubLogin')}
+          </a>
+        )}
 
         {errorKey ? (
           <p
@@ -112,8 +120,27 @@ export function RepoConnectModal() {
         ) : null}
 
         <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
+          {githubUser && repositories.length > 0 ? (
+            <label className="flex flex-col gap-1 text-sm text-muted" htmlFor="repo-picker">
+              {t('connect.yourRepos')}
+              <select
+                id="repo-picker"
+                className="rounded border border-muted bg-bg px-3 py-2 font-mono text-sm text-text focus:border-gold"
+                value={repositories.some((repo) => repo.fullName === slug) ? slug : ''}
+                onChange={(event) => setSlug(event.target.value)}
+              >
+                <option value="">{t('connect.selectRepo')}</option>
+                {repositories.map((repo) => (
+                  <option key={repo.fullName} value={repo.fullName}>
+                    {repo.fullName}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+
           <label className="flex flex-col gap-1 text-sm text-muted" htmlFor="repo-slug">
-            {t('connect.slugLabel')}
+            {githubUser ? t('connect.exploreOther') : t('connect.slugLabel')}
             <input
               id="repo-slug"
               ref={slugRef}
@@ -126,18 +153,20 @@ export function RepoConnectModal() {
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-sm text-muted" htmlFor="repo-pat">
-            {t('connect.patLabel')}
-            <input
-              id="repo-pat"
-              type="password"
-              className="rounded border border-muted bg-bg px-3 py-2 font-mono text-sm text-text focus:border-gold"
-              placeholder={t('connect.patPlaceholder')}
-              value={pat}
-              onChange={(event) => setPat(event.target.value)}
-              autoComplete="off"
-            />
-          </label>
+          {githubUser ? null : (
+            <label className="flex flex-col gap-1 text-sm text-muted" htmlFor="repo-pat">
+              {t('connect.patLabel')}
+              <input
+                id="repo-pat"
+                type="password"
+                className="rounded border border-muted bg-bg px-3 py-2 font-mono text-sm text-text focus:border-gold"
+                placeholder={t('connect.patPlaceholder')}
+                value={pat}
+                onChange={(event) => setPat(event.target.value)}
+                autoComplete="off"
+              />
+            </label>
+          )}
 
           <button
             type="submit"

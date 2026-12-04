@@ -1,12 +1,12 @@
 # Roadmap — Version 0.4.0
 
 **Version**: 0.4.0
-**Theme**: RPG Progression, Git Skills, and Inventory
-**Status**: Planned
+**Theme**: RPG Progression, Account UX, and Developer Passives
+**Status**: Released
 **Epic issue**: [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16)
 **Depends on**: 0.3.0
 **Integration branch**: `dev`
-**Last updated**: 2026-12-01
+**Last updated**: 2026-12-04
 
 ---
 
@@ -42,6 +42,11 @@ The three skills are the identity of the game. They are Git concepts with a phys
 - Equipment and inventory screen.
 - Co-author allies from `Co-authored-by` trailers.
 - Balance pass for the new systems.
+- GitHub identity: username and avatar as the hero.
+- Repository picker for the authenticated user and explore-by-URL.
+- Hero level derived from repository health.
+- Developer passives from GitHub activity.
+- UI polish and responsive layout pass.
 
 ### Out of scope
 
@@ -60,6 +65,10 @@ The three skills are the identity of the game. They are Git concepts with a phys
 | W3 | Forge | Between-room upgrades and inventory | `area:ui`, `area:engine` |
 | W4 | Allies | Co-author detection and NPC companions | `area:engine`, `area:telemetry` |
 | W5 | Balance | Numbers, costs, and difficulty curve | `area:engine` |
+| W0 | Account UX | GitHub identity, repository picker, explore by URL | `area:ui`, `area:auth` |
+| W6 | Passives | Developer passives from GitHub stats | `area:telemetry`, `area:engine` |
+| W7 | Repo health | Hero level and stats from repository health | `area:telemetry`, `area:engine` |
+| W8 | UI polish | Responsive layout, account header, visual consistency | `area:ui` |
 
 ---
 
@@ -75,8 +84,29 @@ The three skills are the identity of the game. They are Git concepts with a phys
 | T38 | Forge and inventory | `ui`, `engine` | T33 | Upgrades persist for the run; inventory shows equipment and stats |
 | T39 | Co-author allies | `engine`, `telemetry` | T34 | `Co-authored-by` summons an ally that fights and despawns |
 | T40 | Balance and skill tests | `engine` | T35–T39 | Documented balance pass; tests for skills, allies, and upgrades |
+| T41 | GitHub identity and repository picker | `ui`, `auth` | T26 | Username/avatar as hero; dropdown of the user's public repositories |
+| T42 | Explore arbitrary repository | `ui`, `auth` | T41 | Any `owner/repo` or URL still connects |
+| T43 | Hero level from repository health | `telemetry`, `engine` | — | Level derived from activity, issue health, README/CI/tests, and open PRs |
+| T44 | Developer passives | `telemetry`, `engine` | T43 | Commits, merged PRs, reviews, and closed issues modify XP, gold, defense, and max HP |
+| T45 | UI polish and responsive pass | `ui` | T41–T44 | Account header, modal layout, 360 px mobile, visual consistency |
 
 ---
+
+### 5.1 Progress
+
+| Task | Status | Notes |
+|------|--------|-------|
+| T41 | Completed | GitHub login/avatar as hero; repository dropdown |
+| T42 | Completed | Explore any `owner/repo` or URL |
+| T43 | Completed | Hero level derived from repository health |
+| T44 | Completed | XP, gold, defense, and max HP passives |
+| T33 | Completed | Forge stats paid with Code Shards |
+| T34 | Completed | Energy and skill cooldowns |
+| T35–T37 | Completed | Git Revert, Force Push, Cherry-Pick |
+| T38 | Completed | Forge/stat panel; item slots deferred |
+| T39 | Completed | Co-authored commits spawn boss allies |
+| T40 | Completed | Typecheck, tests, build |
+| T45 | Completed | Account header, forge/skill panels, responsive layout |
 
 ## 6. Skill Specification
 
@@ -116,7 +146,9 @@ partially on room clear.
 3. Co-author allies spawn, fight, and despawn correctly.
 4. The balance pass is documented and the numbers are covered by tests.
 5. `pnpm build`, `pnpm typecheck`, `pnpm biome check .`, and `pnpm test` pass.
-6. `dev` merges into `main` and `v0.4.0` is tagged.
+6. GitHub username/avatar, repository picker, and explore-by-URL work.
+7. Hero level and developer passives derive from real GitHub data.
+8. `dev` merges into `main` and `v0.4.0` is tagged.
 
 ---
 

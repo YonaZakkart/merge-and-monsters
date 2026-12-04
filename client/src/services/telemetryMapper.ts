@@ -5,6 +5,7 @@ import type {
   RawCommit,
   RawIssue,
   RawPr,
+  RepoData,
   WeaponClass,
 } from '../types/index';
 
@@ -204,4 +205,56 @@ export function mapToCombatEvents(
       timestamp,
     })),
   ];
+}
+
+// -------------------------------------
+// Repository-derived progression
+// -------------------------------------
+
+export interface DeveloperPassives {
+  xpMultiplier: number;
+  goldBonus: number;
+  damageReduction: number;
+  maxHpBonus: number;
+  title: string;
+}
+
+function hasTests(tree: Array<{ path: string }>): boolean {
+  return tree.some((entry) => /(^|\/)(test|tests|__tests__|spec)(\/|$)/.test(entry.path));
+}
+
+/** Hero level derived from repository activity, health, quality, and open-PR chaos. */
+export function calculateRepoLevel(data: RepoData): number {
+  const activityScore = Math.log2(data.commits.length + 1) * 1.8;
+  const healthScore = (data.closedIssueCount / Math.max(data.openIssueCount, 1)) * 4;
+  const qualityScore =
+    (data.hasReadme ? 1.5 : 0) + (data.hasCiWorkflows ? 2 : 0) + (hasTests(data.tree) ? 1.5 : 0);
+  const sizePenalty = Math.min((data.openPrs?.length ?? 0) * 0.3, 3);
+  const raw = activityScore + healthScore + qualityScore - sizePenalty;
+  return Math.max(1, Math.min(30, Math.floor(raw)));
+}
+
+/** Permanent developer passives derived from the connected repository's activity. */
+export function calculatePassives(data: RepoData): DeveloperPassives {
+  const commits = data.commits.length;
+  const merged = data.mergedPrs.length;
+  const closed = data.closedIssueCount;
+  const totalIssues = data.closedIssueCount + data.openIssueCount;
+  const ratio = totalIssues > 0 ? closed / totalIssues : 0;
+
+  const xpMultiplier = 1 + Math.min(0.8, Math.log2(commits + 1) * 0.12);
+  const goldBonus = Math.min(0.4, (merged / 15) * 0.4);
+  const damageReduction = Math.min(0.25, ratio * 0.25);
+  const maxHpBonus = Math.min(0.3, (closed / 25) * 0.3);
+
+  const title =
+    xpMultiplier >= 1.5
+      ? 'Prolific Coder'
+      : damageReduction >= 0.2
+        ? 'Code Reviewer'
+        : goldBonus >= 0.25
+          ? 'Merge Master'
+          : 'Adventurer';
+
+  return { xpMultiplier, goldBonus, damageReduction, maxHpBonus, title };
 }
