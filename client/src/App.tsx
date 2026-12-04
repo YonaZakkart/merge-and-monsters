@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CombatLog } from './components/CombatLog';
+import { BestiaryPanel } from './components/BestiaryPanel';
 import { ForgePanel } from './components/ForgePanel';
 import { HeroHud } from './components/HeroHud';
 import { Minimap } from './components/Minimap';
@@ -23,6 +24,10 @@ function App() {
   const githubUser = useGameStore((state) => state.githubUser);
   const signOut = useGameStore((state) => state.signOut);
   const loadGitHubSession = useGameStore((state) => state.loadGitHubSession);
+  const loadCloudProgress = useGameStore((state) => state.loadCloudProgress);
+  const saveCloudProgress = useGameStore((state) => state.saveCloudProgress);
+  const bestiary = useGameStore((state) => state.bestiary);
+  const hero = useGameStore((state) => state.hero);
   const legacyEngine = isLegacyEngine();
   const [engineError, setEngineError] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -31,6 +36,16 @@ function App() {
   useEffect(() => {
     void loadGitHubSession();
   }, [loadGitHubSession]);
+
+  useEffect(() => {
+    if (githubUser) void loadCloudProgress();
+  }, [githubUser, loadCloudProgress]);
+
+  useEffect(() => {
+    if (!githubUser) return;
+    const timer = window.setTimeout(() => void saveCloudProgress(), 1500);
+    return () => window.clearTimeout(timer);
+  }, [bestiary, hero, githubUser, saveCloudProgress]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -117,6 +132,7 @@ function App() {
           <HeroHud />
           <Minimap />
           <ForgePanel />
+          <BestiaryPanel />
         </aside>
 
         <section className="flex min-w-0 flex-1 flex-col gap-4">

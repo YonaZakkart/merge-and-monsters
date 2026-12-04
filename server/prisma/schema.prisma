@@ -16,6 +16,8 @@ model User {
   createdAt   DateTime      @default(now())
   sessions    Session[]
   cacheEntries GithubCache[]
+  profile     HeroProfile?
+  bestiary    BestiaryEntry[]
 }
 
 model Session {
@@ -37,4 +39,30 @@ model GithubCache {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, url])
+}
+
+model HeroProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  level     Int      @default(1)
+  xp        Int      @default(0)
+  gold      Int      @default(0)
+  shards    Int      @default(0)
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BestiaryEntry {
+  id              String   @id @default(cuid())
+  userId          String
+  enemyKey        String
+  name            String
+  archetype       String
+  sourceType      String
+  sourceUrl       String?
+  defeats         Int      @default(1)
+  firstDefeatedAt DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, enemyKey])
 }

@@ -2,7 +2,7 @@
 
 **Version**: 0.6.0
 **Theme**: Multi-Repo Persistence, Bestiary, and 16-bit Audio
-**Status**: Planned
+**Status**: Released
 **Epic issue**: [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17)
 **Depends on**: 0.4.0
 **Integration branch**: `dev`
@@ -76,6 +76,18 @@ persistence:
 | T57 | SFX expansion and mixing | `audio` | T56 | New combat SFX mix under the music and respect mute |
 
 ---
+
+### 5.1 Progress
+
+| Task | Status | Notes |
+|------|--------|-------|
+| T51 | Completed | HeroProfile and BestiaryEntry models + migration |
+| T52 | Completed | GET/PUT progress and bestiary API |
+| T53 | Completed | Cloud sync after login |
+| T54 | Completed | Bestiary data and panel |
+| T55 | Completed | Source links from commits/issues |
+| T56 | Completed | Exploration/boss chiptune loops |
+| T57 | Completed | Mute-aware music and SFX integration |
 
 ## 6. Persistence Model
 

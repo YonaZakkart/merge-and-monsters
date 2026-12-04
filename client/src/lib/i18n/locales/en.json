@@ -41,7 +41,9 @@
     "attackSpeed": "Attack Speed",
     "defense": "Defense",
     "energy": "Energy",
-    "skills": "Skills"
+    "skills": "Skills",
+    "bestiary": "Bestiary",
+    "noBestiary": "No enemies recorded yet."
   },
   "combat": {
     "heroAttacks": "{{hero}} attacks {{monster}} for {{damage}} damage.",

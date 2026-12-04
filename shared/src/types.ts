@@ -143,3 +143,21 @@ export interface GameStore {
 
   // actions will be defined in the store
 }
+
+
+export interface BestiaryEntry {
+  enemyKey: string;
+  name: string;
+  archetype: string;
+  sourceType: string;
+  sourceUrl?: string;
+  defeats: number;
+}
+
+export interface CloudProgress {
+  level: number;
+  xp: number;
+  gold: number;
+  shards: number;
+  bestiary: BestiaryEntry[];
+}

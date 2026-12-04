@@ -66,3 +66,29 @@ export async function fetchUserRepos(): Promise<UserRepoSummary[]> {
     return [];
   }
 }
+
+import type { BestiaryEntry, CloudProgress } from '../types';
+
+export async function fetchCloudProgress(): Promise<CloudProgress | null> {
+  try {
+    const response = await fetch('/api/progress', { headers: { accept: 'application/json' } });
+    if (!response.ok) return null;
+    return (await response.json()) as CloudProgress;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveCloudProgress(progress: CloudProgress): Promise<void> {
+  try {
+    await fetch('/api/progress', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(progress),
+    });
+  } catch {
+    // Offline/local-only mode.
+  }
+}
+
+export type { BestiaryEntry, CloudProgress };
