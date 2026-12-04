@@ -18,10 +18,17 @@ function App() {
   const connected = useGameStore((state) => state.connected);
   const dungeonSeed = useGameStore((state) => state.dungeonSeed);
   const disconnect = useGameStore((state) => state.disconnect);
+  const githubUser = useGameStore((state) => state.githubUser);
+  const signOut = useGameStore((state) => state.signOut);
+  const loadGitHubSession = useGameStore((state) => state.loadGitHubSession);
   const legacyEngine = isLegacyEngine();
   const [engineError, setEngineError] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    void loadGitHubSession();
+  }, [loadGitHubSession]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -71,15 +78,36 @@ function App() {
     <div className="flex min-h-screen flex-col bg-bg text-text">
       <header className="flex items-center justify-between border-b border-gold/30 px-4 py-3">
         <h1 className="text-xl font-bold text-gold">{t('app.title')}</h1>
-        {connected ? (
-          <button
-            type="button"
-            onClick={disconnect}
-            className="rounded border border-gold/40 px-3 py-1 text-xs text-gold hover:border-gold"
-          >
-            {t('app.changeRepo')}
-          </button>
-        ) : null}
+        <div className="flex items-center gap-2">
+          {githubUser ? (
+            <div className="flex items-center gap-2 rounded border border-gold/30 px-2 py-1">
+              {githubUser.avatarUrl ? (
+                <img
+                  src={githubUser.avatarUrl}
+                  alt=""
+                  className="h-6 w-6 rounded-full border border-gold/40"
+                />
+              ) : null}
+              <span className="font-mono text-xs text-text">@{githubUser.login}</span>
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="text-xs text-muted hover:text-gold"
+              >
+                {t('app.signOut')}
+              </button>
+            </div>
+          ) : null}
+          {connected ? (
+            <button
+              type="button"
+              onClick={disconnect}
+              className="rounded border border-gold/40 px-3 py-1 text-xs text-gold hover:border-gold"
+            >
+              {t('app.changeRepo')}
+            </button>
+          ) : null}
+        </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 p-4 lg:flex-row">

@@ -30,6 +30,7 @@ docs/
 │   ├── v0.2.0/               # planned
 │   ├── v0.3.0/               # planned
 │   ├── v0.4.0/               # planned
+│   ├── v0.5.0/               # planned
 │   ├── v0.6.0/               # planned
 │   ├── v0.8.0/               # planned
 │   └── v1.0.0/               # planned
@@ -134,7 +135,8 @@ tracking.
 | 0.1.0 | Base prototype | Released | — |
 | 0.2.0 | Interactive core and procedural rooms | Released | [#14](https://github.com/YonaZakkart/merge-and-monsters/issues/14) |
 | 0.3.0 | Full telemetry, PRs, OAuth, deployment | Released | [#15](https://github.com/YonaZakkart/merge-and-monsters/issues/15) |
-| 0.4.0 | RPG progression, Git skills, inventory | Planned | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
+| 0.4.0 | RPG progression, account UX, Git skills, inventory | Planned | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
+| 0.5.0 | Repository graph and technical-debt biomes | Planned | [#58](https://github.com/YonaZakkart/merge-and-monsters/issues/58) |
 | 0.6.0 | Multi-repo persistence, bestiary, audio | Planned | [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17) |
 | 0.8.0 | Live sync with webhooks and CI/CD events | Planned | [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18) |
 | 1.0.0 | Campaign, polish, and profile card | Planned | [#19](https://github.com/YonaZakkart/merge-and-monsters/issues/19) |
@@ -208,6 +210,12 @@ the version starts and are linked to the version epic.
 | 11 | `history/v0.1.0/11-fix-checkpoint-3.md` | `fix/0.1.0-checkpoint-3` | Merged |
 | 12 | `history/v0.1.0/12-chore-review-phase-1.md` | `chore/0.1.0-review-phase-1` | Merged |
 | 13 | `history/v0.1.0/13-chore-release-0.1.0.md` | `chore/release-0.1.0` | Merged |
+
+### Version `0.4.0` — `history/v0.4.0/`
+
+| No. | File | Branch | Status |
+|-----|------|--------|--------|
+| 32 | `history/v0.4.0/32-feature-account-ux.md` | `feat/0.4.0-account-ux` | Merged |
 
 ### Version `0.3.0` — `history/v0.3.0/`
 
@@ -302,3 +310,5 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-04 | R29 updated the public setup/deployment docs and added the ignored `private/despliegue.md` guide. |
 | 2026-12-04 | R30 released `0.3.0`: workspace version, README/docs, final regression, tag `v0.3.0`, and GitHub Release. |
 | 2026-12-04 | R31 fixed Render: server builds as CommonJS, Prisma requires correctly, Node pinned to 22.12.0, and `0.3.1` released. |
+| 2026-12-04 | Roadmap restructured: v0.4 adds account UX, repo picker, developer passives, repo-health levels, and UI polish; new v0.5 covers branch graphs and technical-debt biomes. |
+| 2026-12-04 | R32 started v0.4.0: GitHub identity, repo picker, explore-by-URL, account header, and modal UX. |

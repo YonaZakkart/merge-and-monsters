@@ -8,6 +8,11 @@ describe('server', () => {
     expect(await response.json()).toMatchObject({ ok: true });
   });
 
+  it('requires a session for the repository list', async () => {
+    const response = await app.request('/api/repos');
+    expect([401, 503]).toContain(response.status);
+  });
+
   it('requires a session for repository telemetry', async () => {
     const response = await app.request('/api/repos/octo/repo/telemetry');
     expect([401, 503]).toContain(response.status);

@@ -404,6 +404,15 @@ describe('disconnect', () => {
   });
 });
 
+describe('GitHub account', () => {
+  it('uses the GitHub login as the hero name', () => {
+    useGameStore.setState({ githubUser: { login: 'octocat', avatarUrl: null } });
+    store().launchSandbox();
+
+    expect(store().hero.name).toBe('octocat');
+  });
+});
+
 describe('room tracking', () => {
   it('starts at the first room and records visited rooms once', () => {
     store().launchSandbox();

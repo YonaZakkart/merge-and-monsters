@@ -66,13 +66,13 @@ and SSE need. No serverless migration is required.
 
 | ID | Task | Area | Depends on | Acceptance |
 |----|------|------|------------|------------|
-| T48 | Webhook endpoint and signature verification | `backend`, `security` | — | Valid signatures accepted; invalid rejected and logged |
-| T49 | Webhook setup flow | `backend`, `ui` | T48 | User can register and remove a webhook from the app |
-| T50 | Push and issue-close events | `telemetry` | T48 | Push drops a health pack; issue close hits the boss |
-| T51 | CI/CD room events | `telemetry` | T48 | Failed Action starts an ambush; release opens a vault |
-| T52 | SSE stream and reconnect | `realtime` | T48 | Client reconnects with `Last-Event-ID` and heartbeat |
-| T53 | Security hardening | `security` | T48–T52 | Threat model, secret rotation, replay window, rate limits |
-| T54 | Ops runbook and observability | `deployment` | T52 | Dashboards, alerts, and a failure runbook |
+| T58 | Webhook endpoint and signature verification | `backend`, `security` | — | Valid signatures accepted; invalid rejected and logged |
+| T59 | Webhook setup flow | `backend`, `ui` | T58 | User can register and remove a webhook from the app |
+| T60 | Push and issue-close events | `telemetry` | T58 | Push drops a health pack; issue close hits the boss |
+| T61 | CI/CD room events | `telemetry` | T58 | Failed Action starts an ambush; release opens a vault |
+| T62 | SSE stream and reconnect | `realtime` | T58 | Client reconnects with `Last-Event-ID` and heartbeat |
+| T63 | Security hardening | `security` | T58–T62 | Threat model, secret rotation, replay window, rate limits |
+| T64 | Ops runbook and observability | `deployment` | T62 | Dashboards, alerts, and a failure runbook |
 
 ---
 

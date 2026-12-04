@@ -3,7 +3,8 @@
     "title": "Merge & Monsters",
     "canvasLabel": "Vista del calabozo",
     "engineError": "El motor de mazmorra no pudo iniciarse. Recarga con ?engine=legacy para usar la vista de arena.",
-    "changeRepo": "Cambiar repositorio"
+    "changeRepo": "Cambiar repositorio",
+    "signOut": "Cerrar sesión"
   },
   "connect": {
     "title": "Introduce un repositorio de GitHub",
@@ -17,7 +18,11 @@
     "patLabel": "Token de acceso personal",
     "connecting": "Conectando...",
     "errorInvalidSlug": "Introduce un repositorio como propietario/repo.",
-    "githubLogin": "Iniciar sesión con GitHub"
+    "githubLogin": "Iniciar sesión con GitHub",
+    "signedInAs": "Sesión iniciada como @{{login}}",
+    "yourRepos": "Tus repositorios públicos",
+    "selectRepo": "Selecciona un repositorio",
+    "exploreOther": "O explora otro repositorio"
   },
   "hud": {
     "hero": "Héroe",

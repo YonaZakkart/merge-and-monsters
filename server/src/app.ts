@@ -11,7 +11,7 @@ import {
   setSessionCookie,
 } from './auth';
 import { prisma } from './db';
-import { RateLimitError, fetchRepoDataForUser } from './github';
+import { RateLimitError, fetchRepoDataForUser, fetchUserRepos } from './github';
 
 const OAUTH_STATE_COOKIE = 'mm_oauth_state';
 const GITHUB_AUTHORIZE = 'https://github.com/login/oauth/authorize';
@@ -123,6 +123,17 @@ app.get('/api/me', async (c) => {
     login: session.user.login,
     avatarUrl: session.user.avatarUrl,
   });
+});
+
+app.get('/api/repos', async (c) => {
+  if (!prisma) return c.json({ code: 'database_not_configured' }, 503);
+  const session = await readSession(c, prisma);
+  if (!session) return c.json({ code: 'unauthorized' }, 401);
+  try {
+    return c.json(await fetchUserRepos(prisma, session.userId));
+  } catch {
+    return c.json({ code: 'github_request_failed' }, 502);
+  }
 });
 
 app.get('/api/repos/:owner/:repo/telemetry', async (c) => {

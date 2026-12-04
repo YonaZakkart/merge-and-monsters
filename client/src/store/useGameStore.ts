@@ -11,6 +11,12 @@ import {
   mapToCombatEvents,
 } from '../services/telemetryMapper';
 import type { DungeonSeed } from '../shared/contracts';
+import {
+  type GitHubUser,
+  type UserRepoSummary,
+  fetchServerSession,
+  fetchUserRepos,
+} from '../services/serverClient';
 import type {
   CombatEvent,
   CombatLogEntry,
@@ -42,6 +48,8 @@ export interface GameStoreActions {
   damageActiveMonster: (damage: number) => { defeated: boolean; monster: MonsterEntity | null };
   awardLoot: (xp: number, gold: number, shards: number, monsterName: string) => void;
   enterRoom: (roomId: string) => void;
+  loadGitHubSession: () => Promise<void>;
+  signOut: () => Promise<void>;
   disconnect: () => void;
   advanceMonsterQueue: () => void;
   drainCombatEvents: () => CombatEvent[];
@@ -54,6 +62,8 @@ export interface GameStoreState extends GameStore, GameStoreActions {
   dungeonSeed: DungeonSeed | null;
   currentRoomId: string | null;
   visitedRoomIds: string[];
+  githubUser: GitHubUser | null;
+  repositories: UserRepoSummary[];
   /** True while the engine is playing a hero attack animation. Transient, never persisted. */
   attacking: boolean;
 }
@@ -102,6 +112,8 @@ function initialData(): GameStoreData {
     dungeonSeed: null,
     currentRoomId: null,
     visitedRoomIds: [],
+    githubUser: null,
+    repositories: [],
     attacking: false,
   };
 }
@@ -348,7 +360,7 @@ export const useGameStore = create<GameStoreState>()(
           repoSlug: data.slug,
           connected: true,
           sandboxMode: false,
-          hero: mapped.hero,
+          hero: { ...mapped.hero, name: get().githubUser?.login ?? mapped.hero.name },
           activeMonster: mapped.activeMonster,
           monsterQueue: mapped.monsterQueue,
           processedIds: mapped.processedIds,
@@ -368,7 +380,7 @@ export const useGameStore = create<GameStoreState>()(
           repoSlug: data.slug,
           connected: true,
           sandboxMode: true,
-          hero: mapped.hero,
+          hero: { ...mapped.hero, name: get().githubUser?.login ?? mapped.hero.name },
           activeMonster: mapped.activeMonster,
           monsterQueue: mapped.monsterQueue,
           processedIds: mapped.processedIds,
@@ -494,6 +506,26 @@ export const useGameStore = create<GameStoreState>()(
           combatLog: [...logEntries, ...state.combatLog].slice(0, MAX_LOG_ENTRIES),
         });
         return defeated;
+      },
+
+      loadGitHubSession: async () => {
+        const user = await fetchServerSession();
+        if (!user) {
+          set({ githubUser: null, repositories: [] });
+          return;
+        }
+        const repositories = await fetchUserRepos();
+        set({ githubUser: user, repositories });
+      },
+
+      signOut: async () => {
+        try {
+          await fetch('/api/auth/logout', { method: 'POST' });
+        } catch {
+          // Local client-only mode has no server session.
+        }
+        set({ githubUser: null, repositories: [] });
+        get().disconnect();
       },
 
       enterRoom: (roomId) =>
