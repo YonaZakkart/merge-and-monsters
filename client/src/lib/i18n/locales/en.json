@@ -57,7 +57,8 @@
     "title": "Combat Log",
     "empty": "No events yet.",
     "mobDefeated": "{{monster}} defeated. +{{xp}} XP, +{{gold}} gold, +{{shards}} shards.",
-    "heroDefeated": "{{hero}} fell. The dungeon resets."
+    "heroDefeated": "{{hero}} fell. The dungeon resets.",
+    "liveEvent": "Live event: {{event}}"
   },
   "sandbox": {
     "title": "Sandbox Controls",
