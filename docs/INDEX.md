@@ -2,8 +2,8 @@
 
 **Project**: Merge & Monsters
 **Last updated**: 2026-12-01
-**Stable version**: `0.2.0` (released)
-**In development**: `0.3.0` (planned)
+**Stable version**: `0.3.0` (released)
+**In development**: `0.4.0` (planned)
 **Branches**: `main` (released versions) and `dev` (integration)
 
 > Entry point for agents: `.kiro/steering/agents.md`. Work conventions: `.kiro/steering/conventions.md`.
@@ -133,7 +133,7 @@ tracking.
 |---------|-------|--------|------|
 | 0.1.0 | Base prototype | Released | — |
 | 0.2.0 | Interactive core and procedural rooms | Released | [#14](https://github.com/YonaZakkart/merge-and-monsters/issues/14) |
-| 0.3.0 | Full telemetry, PRs, OAuth, deployment | Planned | [#15](https://github.com/YonaZakkart/merge-and-monsters/issues/15) |
+| 0.3.0 | Full telemetry, PRs, OAuth, deployment | Released | [#15](https://github.com/YonaZakkart/merge-and-monsters/issues/15) |
 | 0.4.0 | RPG progression, Git skills, inventory | Planned | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
 | 0.6.0 | Multi-repo persistence, bestiary, audio | Planned | [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17) |
 | 0.8.0 | Live sync with webhooks and CI/CD events | Planned | [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18) |
@@ -216,6 +216,7 @@ the version starts and are linked to the version epic.
 | 27 | `history/v0.3.0/27-chore-monorepo.md` | `chore/0.3.0-monorepo` | Merged |
 | 28 | `history/v0.3.0/28-feature-pr-boss.md` | `feat/0.3.0-pr-boss` | Merged |
 | 29 | `history/v0.3.0/29-docs-deployment.md` | `docs/0.3.0-deployment` | Merged |
+| 30 | `history/v0.3.0/30-chore-release-0.3.0.md` | `chore/release-0.3.0` | Merged |
 
 ### Version `0.2.0` — `history/v0.2.0/`
 
@@ -298,3 +299,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-04 | R27 migrated to the client/server workspace, added Hono, Prisma/PostgreSQL, OAuth sessions, ETag cache, Docker, and the client server mode. |
 | 2026-12-04 | R28 mapped open/merged/dirty PRs to elites, loot, and traps; added boss archetype profiles. |
 | 2026-12-04 | R29 updated the public setup/deployment docs and added the ignored `private/despliegue.md` guide. |
+| 2026-12-04 | R30 released `0.3.0`: workspace version, README/docs, final regression, tag `v0.3.0`, and GitHub Release. |
