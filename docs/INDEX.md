@@ -2,8 +2,8 @@
 
 **Project**: Merge & Monsters
 **Last updated**: 2026-12-01
-**Stable version**: `0.5.0` (released)
-**In development**: `0.6.0` (planned)
+**Stable version**: `0.6.0` (released)
+**In development**: `0.8.0` (planned)
 **Branches**: `main` (released versions) and `dev` (integration)
 
 > Entry point for agents: `.kiro/steering/agents.md`. Work conventions: `.kiro/steering/conventions.md`.
@@ -137,7 +137,7 @@ tracking.
 | 0.3.0 | Full telemetry, PRs, OAuth, deployment | Released | [#15](https://github.com/YonaZakkart/merge-and-monsters/issues/15) |
 | 0.4.0 | RPG progression, account UX, Git skills, inventory | Released | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
 | 0.5.0 | Repository graph and technical-debt biomes | Released | [#58](https://github.com/YonaZakkart/merge-and-monsters/issues/58) |
-| 0.6.0 | Multi-repo persistence, bestiary, audio | Planned | [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17) |
+| 0.6.0 | Multi-repo persistence, bestiary, audio | Released | [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17) |
 | 0.8.0 | Live sync with webhooks and CI/CD events | Planned | [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18) |
 | 1.0.0 | Campaign, polish, and profile card | Planned | [#19](https://github.com/YonaZakkart/merge-and-monsters/issues/19) |
 
@@ -216,6 +216,7 @@ the version starts and are linked to the version epic.
 | No. | File | Branch | Status |
 |-----|------|--------|--------|
 | 37 | `history/v0.6.0/37-feature-persistence-bestiary.md` | `feat/0.6.0-persistence-bestiary` | Merged |
+| 38 | `history/v0.6.0/38-chore-release-0.6.0.md` | `chore/release-0.6.0` | Merged |
 
 ### Version `0.5.0` — `history/v0.5.0/`
 
@@ -332,3 +333,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-04 | R35 added branch/PR room graphs and technical-debt biomes (caves, swamp, wasteland, archives). |
 | 2026-12-04 | R36 released `0.5.0`: version bump, README/docs, tag `v0.5.0`, and GitHub Release. |
 | 2026-12-04 | R37 added HeroProfile/BestiaryEntry persistence, progress API, Bestiary panel, and chiptune music. |
+| 2026-12-04 | R38 released `0.6.0`: version bump, README/docs, tag `v0.6.0`, and GitHub Release. |

@@ -2,7 +2,7 @@
 
 **Version**: 0.6.0
 **Theme**: Multi-Repo Persistence, Bestiary, and 16-bit Audio
-**Status**: Planned
+**Status**: Released
 **Epic issue**: [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17)
 **Depends on**: 0.4.0
 **Integration branch**: `dev`
