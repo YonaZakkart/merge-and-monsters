@@ -10,7 +10,11 @@ export type Biome =
   | 'assets'
   | 'archive'
   | 'unknown'
-  | 'boss';
+  | 'boss'
+  | 'swamp'
+  | 'caves'
+  | 'wasteland'
+  | 'archives';
 
 /** One entry from the GitHub tree API. */
 export interface RepoTreeEntry {

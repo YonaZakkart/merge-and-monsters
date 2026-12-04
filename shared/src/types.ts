@@ -48,6 +48,8 @@ export interface RawPr {
   labels: Array<{ name: string }>;
   draft?: boolean;
   mergeable?: boolean | null;
+  baseRef?: string;
+  headRef?: string;
 }
 
 export interface RawIssue {

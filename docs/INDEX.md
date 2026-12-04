@@ -211,6 +211,12 @@ the version starts and are linked to the version epic.
 | 12 | `history/v0.1.0/12-chore-review-phase-1.md` | `chore/0.1.0-review-phase-1` | Merged |
 | 13 | `history/v0.1.0/13-chore-release-0.1.0.md` | `chore/release-0.1.0` | Merged |
 
+### Version `0.5.0` — `history/v0.5.0/`
+
+| No. | File | Branch | Status |
+|-----|------|--------|--------|
+| 35 | `history/v0.5.0/35-feature-repo-graph.md` | `feat/0.5.0-repo-graph` | Merged |
+
 ### Version `0.4.0` — `history/v0.4.0/`
 
 | No. | File | Branch | Status |
@@ -316,3 +322,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-04 | R32 started v0.4.0: GitHub identity, repo picker, explore-by-URL, account header, and modal UX. |
 | 2026-12-04 | R33 added repository-derived level/passives, forge stats, energy, three Git skills, co-author allies, and HUD panels. |
 | 2026-12-04 | R34 released `0.4.0`: version bump, README/docs, tag `v0.4.0`, and GitHub Release. |
+| 2026-12-04 | R35 added branch/PR room graphs and technical-debt biomes (caves, swamp, wasteland, archives). |

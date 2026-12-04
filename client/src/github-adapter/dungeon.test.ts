@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getSandboxData } from '../services/githubClient';
 import type { RawCommit, RawIssue } from '../types';
-import { biomeForPath, buildDungeonSeed, topLevelFolders } from './dungeon';
+import { biomeForBranch, biomeForPath, buildDungeonSeed, topLevelFolders } from './dungeon';
 
 const DAY_MS = 86_400_000;
 
@@ -188,6 +188,56 @@ describe('buildDungeonSeed', () => {
     });
 
     expect(seed.allies).toBe(1);
+  });
+
+  it('builds branch rooms and technical-debt biomes', () => {
+    const seed = buildDungeonSeed({
+      repo: 'octo/repo',
+      ref: 'HEAD',
+      tree: [{ path: 'src', type: 'tree' }],
+      commits: [],
+      openIssues: [],
+      openPrs: [
+        {
+          id: 1,
+          number: 20,
+          title: 'Feature branch',
+          merged_at: null,
+          user: { login: 'dev' },
+          labels: [],
+          baseRef: 'main',
+          headRef: 'feature/new-hud',
+          mergeable: true,
+        },
+      ],
+      mergedPrs: [
+        {
+          id: 2,
+          number: 21,
+          title: 'Fix branch',
+          merged_at: '2026-01-01T00:00:00Z',
+          user: { login: 'dev' },
+          labels: [],
+          baseRef: 'main',
+          headRef: 'fix/render',
+        },
+      ],
+    });
+
+    const branches = seed.rooms.map((room) => room.sourcePath);
+    expect(branches).toContain('feature/new-hud');
+    expect(branches).toContain('fix/render');
+    expect(seed.rooms[0]?.connections.length).toBeGreaterThan(0);
+    expect(seed.rooms.find((room) => room.sourcePath === 'fix/render')?.biome).toBe('caves');
+    expect(seed.rooms.find((room) => room.sourcePath === 'feature/new-hud')?.biome).toBe('source');
+  });
+
+  it('maps branch names to technical-debt biomes', () => {
+    expect(biomeForBranch('fix/render')).toBe('caves');
+    expect(biomeForBranch('chore/deps')).toBe('swamp');
+    expect(biomeForBranch('test/coverage')).toBe('wasteland');
+    expect(biomeForBranch('docs/setup')).toBe('archives');
+    expect(biomeForBranch('feature/hud')).toBe('source');
   });
 
   it('maps pull requests to elites, loot, and traps', () => {

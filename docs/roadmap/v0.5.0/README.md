@@ -42,6 +42,16 @@ repository health signals into environmental biomes.
 
 ---
 
+### 3.1 Progress
+
+| Task | Status | Notes |
+|------|--------|-------|
+| T46 | Completed | Branch/PR graph contract and generator |
+| T47 | Completed | Branch rooms and commit mobs |
+| T48 | Completed | PR gates, permanent merged doors, loot |
+| T49 | Completed | Four technical-debt biomes |
+| T50 | Completed | Graph minimap edges and regression tests |
+
 ## 4. Exit Criteria
 
 1. The dungeon graph reflects branches and PRs, not a linear list.
