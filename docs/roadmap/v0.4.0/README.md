@@ -2,7 +2,7 @@
 
 **Version**: 0.4.0
 **Theme**: RPG Progression, Account UX, and Developer Passives
-**Status**: Planned
+**Status**: Released
 **Epic issue**: [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16)
 **Depends on**: 0.3.0
 **Integration branch**: `dev`

@@ -2,8 +2,8 @@
 
 **Project**: Merge & Monsters
 **Last updated**: 2026-12-01
-**Stable version**: `0.3.1` (released)
-**In development**: `0.4.0` (planned)
+**Stable version**: `0.4.0` (released)
+**In development**: `0.5.0` (planned)
 **Branches**: `main` (released versions) and `dev` (integration)
 
 > Entry point for agents: `.kiro/steering/agents.md`. Work conventions: `.kiro/steering/conventions.md`.
@@ -135,7 +135,7 @@ tracking.
 | 0.1.0 | Base prototype | Released | — |
 | 0.2.0 | Interactive core and procedural rooms | Released | [#14](https://github.com/YonaZakkart/merge-and-monsters/issues/14) |
 | 0.3.0 | Full telemetry, PRs, OAuth, deployment | Released | [#15](https://github.com/YonaZakkart/merge-and-monsters/issues/15) |
-| 0.4.0 | RPG progression, account UX, Git skills, inventory | Planned | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
+| 0.4.0 | RPG progression, account UX, Git skills, inventory | Released | [#16](https://github.com/YonaZakkart/merge-and-monsters/issues/16) |
 | 0.5.0 | Repository graph and technical-debt biomes | Planned | [#58](https://github.com/YonaZakkart/merge-and-monsters/issues/58) |
 | 0.6.0 | Multi-repo persistence, bestiary, audio | Planned | [#17](https://github.com/YonaZakkart/merge-and-monsters/issues/17) |
 | 0.8.0 | Live sync with webhooks and CI/CD events | Planned | [#18](https://github.com/YonaZakkart/merge-and-monsters/issues/18) |
@@ -217,6 +217,7 @@ the version starts and are linked to the version epic.
 |-----|------|--------|--------|
 | 32 | `history/v0.4.0/32-feature-account-ux.md` | `feat/0.4.0-account-ux` | Merged |
 | 33 | `history/v0.4.0/33-feature-rpg-skills.md` | `feat/0.4.0-rpg-skills` | Merged |
+| 34 | `history/v0.4.0/34-chore-release-0.4.0.md` | `chore/release-0.4.0` | Merged |
 
 ### Version `0.3.0` — `history/v0.3.0/`
 
@@ -314,3 +315,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-04 | Roadmap restructured: v0.4 adds account UX, repo picker, developer passives, repo-health levels, and UI polish; new v0.5 covers branch graphs and technical-debt biomes. |
 | 2026-12-04 | R32 started v0.4.0: GitHub identity, repo picker, explore-by-URL, account header, and modal UX. |
 | 2026-12-04 | R33 added repository-derived level/passives, forge stats, energy, three Git skills, co-author allies, and HUD panels. |
+| 2026-12-04 | R34 released `0.4.0`: version bump, README/docs, tag `v0.4.0`, and GitHub Release. |
