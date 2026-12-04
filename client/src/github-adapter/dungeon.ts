@@ -8,7 +8,7 @@ import type {
   RoomSeed,
 } from '../shared/contracts';
 import { createRng, hashString } from '../shared/random';
-import type { RawCommit, RawIssue } from '../types';
+import type { RawCommit, RawIssue, RawPr } from '../types';
 
 const MAX_FOLDER_ROOMS = 6;
 const MAX_MOBS_PER_ROOM = 4;
@@ -23,6 +23,8 @@ export interface DungeonInput {
   tree: RepoTreeEntry[];
   commits: RawCommit[];
   openIssues: RawIssue[];
+  mergedPrs?: RawPr[] | undefined;
+  openPrs?: RawPr[] | undefined;
 }
 
 /** Map a top-level repository folder to a dungeon biome. */
@@ -143,6 +145,50 @@ function bossFromIssue(issue: RawIssue | undefined, repo: string): BossSeed | nu
   };
 }
 
+function eliteBlueprint(pr: RawPr): EnemyBlueprint {
+  return {
+    id: `pr:${pr.number}`,
+    kind: 'elite',
+    name: `PR #${pr.number} ${pr.title}`.slice(0, 48),
+    hp: 120,
+    maxHp: 120,
+    size: 14,
+    xp: 60,
+    gold: 8,
+    shards: 3,
+  };
+}
+
+function distributePullRequests(
+  rooms: RoomSeed[],
+  openPrs: RawPr[],
+  mergedPrs: RawPr[]
+): void {
+  const hosts = rooms.filter((room) => !room.isBossRoom);
+  if (hosts.length === 0) return;
+
+  openPrs.forEach((pr, index) => {
+    const room = hosts[index % hosts.length];
+    if (!room) return;
+    if (pr.mergeable === false) {
+      room.traps = (room.traps ?? 0) + 1;
+    } else if (!pr.draft && !room.elite) {
+      room.elite = eliteBlueprint(pr);
+    }
+  });
+
+  mergedPrs.forEach((pr, index) => {
+    const room = hosts[index % hosts.length];
+    if (!room || room.loot) return;
+    room.loot = {
+      id: `loot:${pr.number}`,
+      kind: index % 2 === 0 ? 'gold' : 'shards',
+      amount: index % 2 === 0 ? 15 : 3,
+      name: `PR #${pr.number}`,
+    };
+  });
+}
+
 function connectRooms(rooms: RoomSeed[]): void {
   rooms.forEach((room, index) => {
     const previous = rooms[index - 1];
@@ -168,7 +214,7 @@ function connectRooms(rooms: RoomSeed[]): void {
  * The same repo at the same ref always produces the same room graph and mobs.
  */
 export function buildDungeonSeed(input: DungeonInput): DungeonSeed {
-  const { repo, ref, tree, commits, openIssues } = input;
+  const { repo, ref, tree, commits, openIssues, mergedPrs, openPrs } = input;
   const seedNumber = hashString(`${repo}@${ref}`);
   const seed = seedNumber.toString(16).padStart(8, '0');
   const rng = createRng(seedNumber);
@@ -228,6 +274,7 @@ export function buildDungeonSeed(input: DungeonInput): DungeonSeed {
   });
 
   distributeMobs(rooms, commits, repo);
+  distributePullRequests(rooms, openPrs ?? [], mergedPrs ?? []);
   connectRooms(rooms);
 
   return {

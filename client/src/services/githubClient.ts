@@ -481,6 +481,28 @@ export function getSandboxData(): RepoData {
         45
       ),
     ],
+    openPrs: [
+      {
+        id: 4803,
+        number: 44,
+        title: 'Add elite PR gate',
+        merged_at: null,
+        user: { login: 'sandbox-dev' },
+        labels: [{ name: 'feature' }],
+        draft: false,
+        mergeable: true,
+      },
+      {
+        id: 4804,
+        number: 45,
+        title: 'Refactor store in progress',
+        merged_at: null,
+        user: { login: 'sandbox-ops' },
+        labels: [{ name: 'chore' }],
+        draft: false,
+        mergeable: false,
+      },
+    ],
     mergedPrs: [
       {
         id: 4801,

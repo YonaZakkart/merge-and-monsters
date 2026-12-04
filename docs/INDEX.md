@@ -214,6 +214,7 @@ the version starts and are linked to the version epic.
 | No. | File | Branch | Status |
 |-----|------|--------|--------|
 | 27 | `history/v0.3.0/27-chore-monorepo.md` | `chore/0.3.0-monorepo` | Merged |
+| 28 | `history/v0.3.0/28-feature-pr-boss.md` | `feat/0.3.0-pr-boss` | Merged |
 
 ### Version `0.2.0` — `history/v0.2.0/`
 
@@ -294,3 +295,4 @@ format, epic registry, branch/PR linking, triage, and milestones.
 | 2026-12-01 | R25 fixed issue #43: `disconnect`, Change repository header button, locale strings, and tests. |
 | 2026-12-01 | R26 released `0.2.0`: version bump, public README and docs updated, final regression, tag `v0.2.0`, and GitHub Release. |
 | 2026-12-04 | R27 migrated to the client/server workspace, added Hono, Prisma/PostgreSQL, OAuth sessions, ETag cache, Docker, and the client server mode. |
+| 2026-12-04 | R28 mapped open/merged/dirty PRs to elites, loot, and traps; added boss archetype profiles. |
